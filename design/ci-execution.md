@@ -278,6 +278,79 @@ lifecycle node handles or reports the leaving units. Reports distinguish
 failed, blocked, superseded, and skipped dependents; a skipped consumer is never
 reported as current merely because it did not run.
 
+## Converged source refs
+
+CI systems such as GitLab support `rules:changes:compare_to: <ref>` to skip
+pipelines or jobs when no relevant files changed since a named ref in the source
+repository. Because GitLab cannot express "changed since the last successful
+deployment" directly, Nyl can optionally own and advance named refs in the
+source repository when committed deployments converge.
+
+### Configuration seams
+
+Both seams are opt-in (absent by default) and accept a short branch name
+(resolved under `refs/heads/`) or a full branch/tag ref (`refs/heads/…` or
+`refs/tags/…`), because CI `compare_to` rules resolve branches and tags rather
+than custom `refs/nyl/…` refs:
+
+- **Orchestrated environments (`Environment.spec.source.convergedRef`):**
+  ```yaml
+  apiVersion: gitops.nyl/v1
+  kind: Environment
+  metadata: { name: prod }
+  spec:
+    source:
+      revision: main
+      convergedRef: nyl/prod/converged
+  ```
+- **Kubernetes GitOps and partial publication (`DeploymentTarget.spec.convergedRefs`):**
+  Keyed by the same `<applicationGroup>` and `<applicationGroup>/<release>`
+  identities used by `releaseInputs` and `publish-tree --application-group` /
+  `--release`:
+  ```yaml
+  apiVersion: k8s.gitops.nyl/v1
+  kind: DeploymentTarget
+  metadata: { name: prod }
+  spec:
+    convergedRefs:
+      target: nyl/prod/converged
+      groups:
+        apps: nyl/prod/apps/converged
+      releases:
+        apps/svc-a: nyl/prod/svc-a/converged
+        apps/svc-b: nyl/prod/svc-b/converged
+  ```
+
+### Advancement rules and guardrails
+
+- **Whole-environment convergence:** `Environment.spec.source.convergedRef`
+  advances to committed source revision `S` only when the entire environment is
+  converged on `S` (exit 0: every selected unit has a current receipt for `S`,
+  and no units are blocked, failed, held, uncertain, or pending teardown). In
+  M8's separate-job CI backend, full convergence is a pure check over the
+  environment snapshot under the environment lease, so the final converging
+  unit or lifecycle job advances the ref automatically without a separate
+  coordinator.
+- **Scoped publication convergence:** On `DeploymentTarget.spec.convergedRefs`,
+  advancement matches the exact replacement authority of the publication:
+  - `publish-tree --release <group>/<release>` advances only
+    `releases["<group>/<release>"]` (never `groups["<group>"]` or `target`).
+  - `publish-tree --application-group <group>` advances `groups["<group>"]` and
+    the declared `releases["<group>/*"]` published in that group (never
+    `target`).
+  - A full `publish-tree` (or orchestrated `KubernetesPublication` reconcile)
+    advances `target`, every published group ref, and every published release
+    ref.
+- **Committed source only:** Converged refs never advance for uncommitted
+  inputs (`--worktree`, `--allow-dirty`), `--local` runs, or failed runs.
+- **Transport and rollbacks:** Updates push to the source repository through
+  `nyl-git` with compare-and-swap (`--force-with-lease` against the previously
+  observed tip), so authorized rollbacks to an older converged commit also move
+  the ref safely without racing a competing runner.
+- **Ownership guardrail:** Converged refs gate whether a CI pipeline or
+  selective job triggers; filtering by changed files must never shrink an
+  environment's authoritative ownership set.
+
 ## Break-glass and repair
 
 Every CI action has a CLI form, so bootstrapping and recovery never depend on

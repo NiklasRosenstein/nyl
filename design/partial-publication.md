@@ -94,3 +94,10 @@ for its selected Releases, not evidence that the whole target matches one source
 revision. Integrating scoped operations into orchestration receipts and promotion
 coverage requires their caller to preserve this distinction. The existing
 KubernetesPublication driver continues to select the full target.
+
+For CI change-filtering (M8; see [CI execution](ci-execution.md#converged-source-refs)),
+a DeploymentTarget may declare opt-in `spec.convergedRefs` (`target`, `groups`,
+and `releases`). Consistent with partial publication's scope boundary, a
+`--release` publish advances only that Release's ref, an `--application-group`
+publish advances that group's ref and its published Releases' refs, and only a
+full target publish advances `target`. Dirty checkouts never advance any ref.
