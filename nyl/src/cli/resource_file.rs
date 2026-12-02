@@ -1,5 +1,3 @@
-use std::fs;
-use std::io::Write as _;
 use std::ops::Range;
 use std::path::Path;
 
@@ -32,18 +30,7 @@ pub(crate) fn replace_document(
     expected: &str,
     replacement: &str,
 ) -> Result<String> {
-    let range = selected_range(contents, document_index, expected)?;
-    let mut output = String::with_capacity(contents.len() - range.content.len() + replacement.len());
-    output.push_str(&contents[..range.content.start]);
-    output.push_str(replacement);
-    output.push_str(&contents[range.content.end..]);
-    Ok(output)
-}
-
-/// The byte offset in `contents` where document `document_index` (one-based)
-/// starts, which must read `expected`.
-pub(crate) fn document_start(contents: &str, document_index: usize, expected: &str) -> Result<usize> {
-    Ok(selected_range(contents, document_index, expected)?.content.start)
+    nyl_state::yaml_file::replace_document(contents, document_index, expected, replacement).map_err(NylError::config)
 }
 
 pub(crate) fn remove_document(contents: &str, document_index: usize, expected: &str) -> Result<String> {
@@ -63,29 +50,7 @@ pub(crate) fn document_count(contents: &str) -> usize {
 }
 
 pub(crate) fn atomic_replace(path: &Path, expected: &str, replacement: &str) -> Result<()> {
-    let parent = path
-        .parent()
-        .ok_or_else(|| NylError::config(format!("{} has no parent directory", path.display())))?;
-    let metadata = fs::symlink_metadata(path)?;
-    if metadata.file_type().is_symlink() {
-        return Err(NylError::config(format!("Refusing to edit symlink {}", path.display())));
-    }
-    if fs::read_to_string(path)? != expected {
-        return Err(NylError::config(format!(
-            "{} changed while it was being edited; refusing to overwrite it",
-            path.display()
-        )));
-    }
-    let mut temporary = tempfile::NamedTempFile::new_in(parent)?;
-    temporary.as_file().set_permissions(metadata.permissions())?;
-    temporary.write_all(replacement.as_bytes())?;
-    temporary.as_file().sync_all()?;
-    temporary.persist(path).map(|_| ()).map_err(|error| error.error.into())
-}
-
-fn selected_range(contents: &str, document_index: usize, expected: &str) -> Result<DocumentRange> {
-    let ranges = document_ranges(contents);
-    selected_range_from(&ranges, contents, document_index, expected)
+    nyl_state::yaml_file::atomic_replace(path, expected, replacement).map_err(NylError::config)
 }
 
 fn selected_range_from(
@@ -159,6 +124,7 @@ fn strip_leading_document_marker(contents: String) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     #[test]
     fn appends_a_separated_document() {
