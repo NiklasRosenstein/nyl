@@ -6,17 +6,18 @@
 /// - Resolving refs
 /// - HelmChart Git integration
 use nyl_render::git::GitManager;
-use std::env;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
 use tempfile::TempDir;
 
-/// Set up test environment to disable SSH and use only local operations
-fn setup_test_env() {
-    // Disable credential helpers and SSH prompts
-    env::set_var("GIT_TERMINAL_PROMPT", "0");
-    env::set_var("GIT_SSH_COMMAND", "echo 'SSH disabled in tests' && exit 1");
+/// Build a `git` command with prompts and SSH disabled per child process,
+/// without mutating process-wide environment variables.
+fn git_command() -> Command {
+    let mut cmd = Command::new("git");
+    cmd.env("GIT_TERMINAL_PROMPT", "0")
+        .env("GIT_SSH_COMMAND", "echo 'SSH disabled in tests' && exit 1");
+    cmd
 }
 
 /// Convert a path to a file:// URL that works on both Unix and Windows
@@ -38,40 +39,40 @@ fn path_to_file_url(path: &Path) -> String {
 /// Helper to create a test Git repository with commits
 fn create_test_git_repo(repo_dir: &Path) {
     // Initialize repository with explicit branch name
-    Command::new("git")
+    git_command()
         .args(["init", "-b", "main"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to init git repo");
 
     // Configure user
-    Command::new("git")
+    git_command()
         .args(["config", "user.name", "Test User"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to set git user");
 
-    Command::new("git")
+    git_command()
         .args(["config", "user.email", "test@example.com"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to set git email");
 
     // Disable credential helpers and SSH for this repo
-    Command::new("git")
+    git_command()
         .args(["config", "credential.helper", ""])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to disable credential helper");
 
     // Disable commit signing (prevents SSH agent prompts)
-    Command::new("git")
+    git_command()
         .args(["config", "commit.gpgsign", "false"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to disable commit signing");
 
-    Command::new("git")
+    git_command()
         .args(["config", "tag.gpgsign", "false"])
         .current_dir(repo_dir)
         .output()
@@ -85,34 +86,34 @@ fn create_test_git_repo(repo_dir: &Path) {
     fs::write(repo_dir.join("subdir/chart.yaml"), "name: test-chart").expect("Failed to create chart.yaml");
 
     // Add and commit
-    Command::new("git")
+    git_command()
         .args(["add", "."])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to git add");
 
-    Command::new("git")
+    git_command()
         .args(["commit", "-m", "Initial commit"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to git commit");
 
     // Create a branch
-    Command::new("git")
+    git_command()
         .args(["branch", "test-branch"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to create branch");
 
     // Create a tag
-    Command::new("git")
+    git_command()
         .args(["tag", "v1.0.0"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to create tag");
 
     // Create an annotated tag
-    Command::new("git")
+    git_command()
         .args(["tag", "-a", "v1.1.0", "-m", "Annotated release v1.1.0"])
         .current_dir(repo_dir)
         .output()
@@ -121,8 +122,6 @@ fn create_test_git_repo(repo_dir: &Path) {
 
 #[test]
 fn test_git_manager_resolve_ref_main_branch() {
-    setup_test_env();
-
     // Create a test repository
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
@@ -147,8 +146,6 @@ fn test_git_manager_resolve_ref_main_branch() {
 
 #[test]
 fn test_git_manager_reports_source_cache_operations() {
-    setup_test_env();
-
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
     let git_cache_dir = TempDir::new().unwrap();
@@ -172,8 +169,6 @@ fn test_git_manager_reports_source_cache_operations() {
 
 #[test]
 fn test_git_manager_resolve_ref_with_subpath() {
-    setup_test_env();
-
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
 
@@ -194,8 +189,6 @@ fn test_git_manager_resolve_ref_with_subpath() {
 
 #[test]
 fn test_git_manager_resolve_ref_branch() {
-    setup_test_env();
-
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
 
@@ -212,8 +205,6 @@ fn test_git_manager_resolve_ref_branch() {
 
 #[test]
 fn test_git_manager_resolve_ref_tag() {
-    setup_test_env();
-
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
 
@@ -230,8 +221,6 @@ fn test_git_manager_resolve_ref_tag() {
 
 #[test]
 fn test_git_manager_multiple_refs_same_repo() {
-    setup_test_env();
-
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
 
@@ -261,8 +250,6 @@ fn test_git_manager_multiple_refs_same_repo() {
 
 #[test]
 fn test_git_manager_cache_reuse() {
-    setup_test_env();
-
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
 
@@ -291,8 +278,6 @@ fn test_git_manager_cache_reuse() {
 
 #[test]
 fn test_git_manager_cache_reuse_annotated_tag() {
-    setup_test_env();
-
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
 
@@ -317,8 +302,6 @@ fn test_git_manager_cache_reuse_annotated_tag() {
 
 #[test]
 fn test_cache_directory_structure() {
-    setup_test_env();
-
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
 
@@ -351,27 +334,27 @@ fn test_cache_directory_structure() {
 /// Helper to create a test Git repository with a Helm chart
 fn create_test_helm_chart_repo(repo_dir: &Path) {
     // Initialize repository with explicit branch name
-    Command::new("git")
+    git_command()
         .args(["init", "-b", "main"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to init git repo");
 
     // Configure user
-    Command::new("git")
+    git_command()
         .args(["config", "user.name", "Test User"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to set git user");
 
-    Command::new("git")
+    git_command()
         .args(["config", "user.email", "test@example.com"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to set git email");
 
     // Disable signing
-    Command::new("git")
+    git_command()
         .args(["config", "commit.gpgsign", "false"])
         .current_dir(repo_dir)
         .output()
@@ -394,20 +377,20 @@ fn create_test_helm_chart_repo(repo_dir: &Path) {
     .expect("Failed to create subchart Chart.yaml");
 
     // Add and commit
-    Command::new("git")
+    git_command()
         .args(["add", "."])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to git add");
 
-    Command::new("git")
+    git_command()
         .args(["commit", "-m", "Add Helm charts"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to git commit");
 
     // Create a tag
-    Command::new("git")
+    git_command()
         .args(["tag", "v1.0.0"])
         .current_dir(repo_dir)
         .output()
@@ -416,8 +399,6 @@ fn create_test_helm_chart_repo(repo_dir: &Path) {
 
 #[test]
 fn test_git_chart_with_https_protocol_prefix() {
-    setup_test_env();
-
     use nyl_render::helm::HelmChartResolver;
     use nyl_render::resources::ChartRef;
 
@@ -448,8 +429,6 @@ fn test_git_chart_with_https_protocol_prefix() {
 
 #[test]
 fn test_git_chart_with_subpath() {
-    setup_test_env();
-
     use nyl_render::helm::HelmChartResolver;
     use nyl_render::resources::ChartRef;
 
@@ -480,8 +459,6 @@ fn test_git_chart_with_subpath() {
 
 #[test]
 fn test_git_chart_with_tag_version() {
-    setup_test_env();
-
     use nyl_render::helm::HelmChartResolver;
     use nyl_render::resources::ChartRef;
 
@@ -510,27 +487,27 @@ fn test_git_chart_with_tag_version() {
 /// Helper to create a test Git repository with a Helm chart that has dependencies
 fn create_test_helm_chart_with_dependencies_repo(repo_dir: &Path) {
     // Initialize repository with explicit branch name
-    Command::new("git")
+    git_command()
         .args(["init", "-b", "main"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to init git repo");
 
     // Configure user
-    Command::new("git")
+    git_command()
         .args(["config", "user.name", "Test User"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to set git user");
 
-    Command::new("git")
+    git_command()
         .args(["config", "user.email", "test@example.com"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to set git email");
 
     // Disable signing
-    Command::new("git")
+    git_command()
         .args(["config", "commit.gpgsign", "false"])
         .current_dir(repo_dir)
         .output()
@@ -557,20 +534,20 @@ dependencies:
     .expect("Failed to create template");
 
     // Add and commit
-    Command::new("git")
+    git_command()
         .args(["add", "."])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to git add");
 
-    Command::new("git")
+    git_command()
         .args(["commit", "-m", "Add Helm chart with dependencies"])
         .current_dir(repo_dir)
         .output()
         .expect("Failed to git commit");
 
     // Create a tag
-    Command::new("git")
+    git_command()
         .args(["tag", "v1.0.0"])
         .current_dir(repo_dir)
         .output()
@@ -579,8 +556,6 @@ dependencies:
 
 #[test]
 fn test_git_chart_with_dependencies() {
-    setup_test_env();
-
     use nyl_render::helm::HelmChartResolver;
     use nyl_render::resources::ChartRef;
 
@@ -628,8 +603,6 @@ fn test_git_chart_with_dependencies() {
 
 #[test]
 fn test_git_chart_without_dependencies() {
-    setup_test_env();
-
     use nyl_render::helm::HelmChartResolver;
     use nyl_render::resources::ChartRef;
 
@@ -662,8 +635,6 @@ fn test_git_chart_without_dependencies() {
 
 #[test]
 fn test_git_manager_fetches_latest_version() {
-    setup_test_env();
-
     // Create a test repository
     let temp_repo = TempDir::new().unwrap();
     create_test_git_repo(temp_repo.path());
@@ -682,7 +653,7 @@ fn test_git_manager_fetches_latest_version() {
 
     // Now update the repository with a new commit on main branch
     fs::write(temp_repo.path().join("test.txt"), "Updated content!").expect("Failed to update file");
-    let add_output = Command::new("git")
+    let add_output = git_command()
         .args(["add", "."])
         .current_dir(temp_repo.path())
         .output()
@@ -692,7 +663,7 @@ fn test_git_manager_fetches_latest_version() {
         "git add failed: {}",
         String::from_utf8_lossy(&add_output.stderr)
     );
-    let commit_output = Command::new("git")
+    let commit_output = git_command()
         .args(["commit", "-m", "Update content"])
         .current_dir(temp_repo.path())
         .output()
