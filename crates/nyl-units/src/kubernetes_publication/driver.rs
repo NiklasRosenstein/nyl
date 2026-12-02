@@ -469,6 +469,10 @@ impl Driver for KubernetesPublicationDriver {
         unit: &DesiredUnit,
         _receipt: &Receipt,
     ) -> DriverResult<Supported<ObservedValues>> {
+        let spec = unit.resolved_spec.as_ref().unwrap_or(&unit.spec);
+        if !observe::observes(spec) {
+            return Ok(Supported::Unsupported);
+        }
         Ok(Supported::Supported(observed_values::observe(
             self.live.as_ref(),
             ctx,
@@ -483,6 +487,10 @@ impl Driver for KubernetesPublicationDriver {
         unit: &DesiredUnit,
         _receipt: &Receipt,
     ) -> DriverResult<Supported<AttestationCheck>> {
+        let spec = unit.resolved_spec.as_ref().unwrap_or(&unit.spec);
+        if !observe::observes(spec) {
+            return Ok(Supported::Unsupported);
+        }
         observe::attest(ctx, unit, &self.cluster).map(Supported::Supported)
     }
 
