@@ -1196,7 +1196,7 @@ fn with_block(environments: &str, record: &nyl_core::orchestration::promotion::P
         .split("---\n")
         .map(|document| {
             if document.contains("name: prod}") && document.contains("record: source") {
-                nyl::orchestration::record_source::place_block(document, record).unwrap()
+                nyl_state::record_source::place_block(document, record).unwrap()
             } else {
                 document.to_owned()
             }

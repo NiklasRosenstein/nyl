@@ -22,7 +22,9 @@
 
 pub mod git;
 pub mod memory;
+pub mod record_source;
 pub mod source;
+pub mod yaml_file;
 
 use nyl_core::orchestration::ports::{StateError, StateResult};
 use nyl_core::orchestration::state::StateLocation;
