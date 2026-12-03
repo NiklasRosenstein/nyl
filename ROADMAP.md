@@ -149,6 +149,18 @@ OpenTofu backend, are edits to the unit definition used from the worktree. Paral
 Nyl run require a later coordinator/worker contract, including fencing and
 recovery; they are not implied by graph export.
 
+Opt-in **converged source refs** let CI systems such as GitLab evaluate
+`rules:changes:compare_to` against the last successfully deployed commit rather
+than a fixed branch. An Environment may declare `spec.source.convergedRef`,
+which advances in the source repository only when the whole environment
+converges on a committed source revision; a DeploymentTarget may declare
+`spec.convergedRefs` (`target`, `groups`, and `releases`, keyed by
+`<applicationGroup>` and `<applicationGroup>/<release>`), advancing each ref
+only when its scope is published cleanly from committed source, including
+selective `publish-tree` runs. Both are pushed through `nyl-git` with
+compare-and-swap and gate CI triggers only; they never shrink an environment's
+ownership set.
+
 ## Architectural frame
 
 Each built-in unit kind lives in one module of the `nyl-units` crate: its declaration, validation, schema descriptor, and driver, so a kind's rules are not split across crates. Resources likewise live with the layer that owns them: `nyl-core` holds the `gitops.nyl/v1` resources orchestration reads, and `nyl-render` the Kubernetes rendering and Kubernetes GitOps resources. The CLI combines the descriptors of all three into one catalogue for discovery, rendering, schema, and editor workflows; drivers own native execution and orchestration remains generic.
