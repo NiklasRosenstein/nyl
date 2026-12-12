@@ -62,6 +62,9 @@ def test_command_contract(tmp_path, operation, values, status, expected):
     assert "private data" not in run.stderr + run.stdout
     if operation == "fingerprint":
         assert run.stdout == (expected or "")
+        if "NYL_COMMAND_FIXTURE" not in os.environ:
+            for source in ("Python", "descriptor", "child"):
+                assert f"{source} diagnostic" in run.stderr
     if result.exists():
         raw = result.read_text(encoding="utf-8")
         if status:

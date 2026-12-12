@@ -1,5 +1,7 @@
 """Reference implementation of the shared Command SDK conformance fixture."""
 
+import os
+import subprocess
 import sys
 
 from nyl.command import Command, Context
@@ -37,7 +39,10 @@ def teardown(ctx: Context):
 @app.fingerprint
 def fingerprint(ctx: Context):
     assert ctx.unit is None
-    print("diagnostic")  # The SDK keeps accidental prints out of the fingerprint.
+    # None of these diagnostics should contribute to the execution key.
+    print("Python diagnostic")
+    os.write(1, b"descriptor diagnostic\n")
+    subprocess.run([sys.executable, "-c", "print('child diagnostic')"], check=True)
     return ctx.values["version"]
 
 

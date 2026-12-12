@@ -74,8 +74,11 @@ if __name__ == "__main__":
 
 Each process dispatches one handler via `NYL_OPERATION`. `ctx.environment` is
 the environment name. Fingerprinting runs without secrets and with `ctx.unit`
-set to `None`. Keep fingerprint output deterministic. Only teardown has
-receipt outputs, which may be empty. Reconcile may return `None` for no outputs.
+set to `None`. Return a deterministic string from the fingerprint handler.
+While it runs, the SDK directs stdout (including inherited subprocess
+output) to stderr. Capture tool output explicitly if you need its value.
+Only teardown has receipt outputs, which may be empty. Reconcile may
+return `None` for no outputs.
 
 Raise on an inconclusive check. Only a drift result of `True` requests repair.
 An attestation value of `False` records a failed check. Omit pending checks.

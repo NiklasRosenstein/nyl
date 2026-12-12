@@ -3,8 +3,8 @@
 import json
 import os
 import sys
-from collections.abc import Callable, Mapping
-from contextlib import redirect_stdout
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager, redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
@@ -31,6 +31,19 @@ def _object(value: object) -> dict[str, Any]:
 
 def _write(path: Path, data: dict[str, Any]) -> None:
     path.write_text(json.dumps(data, allow_nan=False), encoding="utf-8")
+
+
+@contextmanager
+def _fingerprint_diagnostics() -> Iterator[None]:
+    """Keep Python prints and inherited child stdout out of the execution key."""
+    sys.stdout.flush()
+    # redirect_stdout alone leaves descriptor 1 pointing at Nyl's fingerprint pipe.
+    with os.fdopen(os.dup(1), "wb") as original, redirect_stdout(sys.stderr):
+        os.dup2(2, 1)
+        try:
+            yield
+        finally:
+            os.dup2(original.fileno(), 1)
 
 
 class Command:
@@ -95,7 +108,7 @@ class Command:
         )
         handler = self._handlers[operation]
         if operation == "fingerprint":
-            with redirect_stdout(sys.stderr):
+            with _fingerprint_diagnostics():
                 result = handler(context)
             if not isinstance(result, str):
                 raise TypeError("expected a fingerprint string")
