@@ -120,3 +120,38 @@
   --sl-color-asides-text-accent: var(--sl-color-accent);
   --sl-color-asides-border: var(--sl-color-accent);
 }
+
+/* Keep Starlight’s native disclosure and full-width tap target. */
+mobile-starlight-toc summary {
+  justify-content: space-between;
+  cursor: pointer;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+mobile-starlight-toc .toggle {
+  padding: 0;
+  border: 0;
+  gap: 0.25rem;
+  font: 1.125rem var(--nyl-serif);
+  color: var(--sl-color-accent);
+}
+mobile-starlight-toc .display-current {
+  color: var(--sl-color-gray-3);
+}
+mobile-starlight-toc .dropdown {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--sl-color-gray-4);
+  box-shadow: none;
+}
+mobile-starlight-toc .dropdown a {
+  padding-block: 0.7rem;
+  font: 1.0625rem/1.3 var(--nyl-serif);
+  overflow-wrap: anywhere;
+}
+mobile-starlight-toc .dropdown a[aria-current='true'] {
+  color: var(--sl-color-accent);
+  box-shadow: inset 2px 0 currentColor;
+}
+mobile-starlight-toc .dropdown a[aria-current='true']::after {
+  content: none;
+}
