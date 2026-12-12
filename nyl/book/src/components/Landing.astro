@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const summaries: Record<string, string> = {
   'kubernetes-rendering': 'Render Helm charts and components locally, compare the result with a cluster and apply changes.',
   'kubernetes-gitops': 'Review the rendered YAML in a pull request and publish it for Argo CD or Flux.',
-  orchestration: 'Connect image builds, Terraform, OpenTofu and commands through their inputs and outputs.',
+  orchestration: 'Define an environment, plan changes and track the results of each run.',
   'domain-modeling': 'Let teams request resources in YAML using types defined by their platform team.',
 };
 ---
@@ -14,15 +14,17 @@ const summaries: Record<string, string> = {
 <div class="manual not-content">
   <p class="subtitle">A Git-driven infrastructure orchestrator</p>
   <p>
-    Nyl is a command-line tool for building images, running Terraform or OpenTofu
-    and publishing Kubernetes manifests from configuration in Git.
+    With Nyl, you describe an environment in Git. You specify which tools
+    manage each part of your infrastructure and how the outputs of one
+    become inputs to another.
   </p>
   <p>
-    When one task needs the result of another, you declare which output to use.
-    Nyl runs each task when its inputs are ready and records the results in the
-    environment’s Git history.
+    When you run <code>nyl reconcile</code>, Nyl compares that description
+    with the environment’s recorded state. It works out what needs to run,
+    calls the tools in dependency order and records the results in Git.
   </p>
 
+  <h2>Example deployment</h2>
   <figure>
     <div class="flow" aria-hidden="true">
       <div>web-image<small>OCI image</small></div>
@@ -61,9 +63,10 @@ const summaries: Record<string, string> = {
     margin: 0 0 1.25rem;
   }
   p + p { margin-top: 0.75rem; }
+  h2 { margin-top: 2rem; }
   figure {
     border-block: 1px solid var(--sl-color-hairline);
-    margin: 1.75rem 0 1.25rem;
+    margin: 1rem 0 1.25rem;
     padding: 1.5rem 0 1rem;
   }
   .flow {
