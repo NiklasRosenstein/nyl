@@ -2,27 +2,35 @@
 title: 'Introduction'
 ---
 
+import ShopExample from '../../../components/ShopExample.astro';
+
 Nyl is a command-line tool for managing infrastructure from Git. You can use
 it for a single task, like rendering a Helm chart, or to run a set of tasks
 that depend on each other.
 
 ## One declaration, one path
 
-Consider a web service that needs a database. OpenTofu creates the database
-and returns its hostname. A separate build produces the service’s container
-image. Somewhere, someone has to get the hostname and the image digest into
-the deployment.
+In the [shop example](/nyl/orchestration/end-to-end-example/), a web service
+needs a database. OpenTofu provisions the database and returns its hostname.
+A separate build produces the service’s container image.
 
-With Nyl you can write those connections down in the repository. The
-[shop example](/nyl/orchestration/end-to-end-example/) shows how to run that
-project on a laptop and in GitHub Actions. Both use the same declarations.
-The [design principles](/nyl/start/design-principles/) explain what Nyl
-records and what it leaves to other tools.
+<ShopExample />
+
+The repository declares where the web service gets those two values.
+When you run `nyl reconcile -e dev`, Nyl reads the environment’s state,
+decides which units need to run and passes their outputs to the publication.
+Nyl’s renderer puts the image digest and database host into the manifests
+before Nyl publishes them to Git.
+
+You can run the same project on a laptop and in GitHub Actions. Both use
+the same declarations. The [design principles](/nyl/start/design-principles/)
+explain what Nyl records and what it leaves to other tools.
 
 ## Kubernetes Rendering
 
 If you already have a chart, you can start by looking at the YAML it produces.
-Nyl renders Helm charts, local components, remote manifests and Jinja templates.
+Nyl resolves local components, passes chart values to Helm and combines
+the result with remote manifests and Jinja templates.
 You can [render a component](/nyl/start/getting-started/), then
 [compare the result with a cluster](/nyl/kubernetes-rendering/cli-workflows/)
 and apply it directly. You don’t need an orchestration environment for this.

@@ -8,7 +8,7 @@
 //! the Release alone with [`settle_standalone_release`], which cannot see
 //! conflicts with other Releases.
 //!
-//! Contract: [One declaration, one path](../../../../nyl/book/src/content/docs/start/introduction.md#one-declaration-one-path).
+//! Contract: [One declaration, one path](../../../../nyl/book/src/content/docs/start/introduction.mdx#one-declaration-one-path).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};

@@ -14,34 +14,36 @@ const summaries: Record<string, string> = {
 <div class="manual not-content">
   <p class="subtitle">A Git-driven infrastructure orchestrator</p>
   <p>
-    With Nyl, you describe an environment in Git. You specify which tools
-    manage each part of your infrastructure and how the outputs of one
-    become inputs to another.
+    With Nyl, you describe your infrastructure and its dependencies in Git.
+    Nyl compares that description with the environment’s recorded state,
+    works out what needs to run and records the results in Git.
   </p>
   <p>
-    When you run <code>nyl reconcile</code>, Nyl compares that description
-    with the environment’s recorded state. It works out what needs to run,
-    calls the tools in dependency order and records the results in Git.
+    Nyl has its own Kubernetes rendering pipeline, component system and
+    GitOps publication commands. It can also run tools such as Terraform
+    and OpenTofu and pass their outputs to other parts of the deployment.
   </p>
 
-  <h2>Example deployment</h2>
+  <h2>How Nyl fits together</h2>
   <figure>
-    <div class="flow" aria-hidden="true">
-      <div>web-image<small>OCI image</small></div>
-      <div>database<small>OpenTofu</small></div>
-      <div class="output">image digest</div>
-      <div class="output">database host</div>
-      <div class="destination">kubernetes<small>Kubernetes publication</small></div>
+    <div class="tree" aria-hidden="true">
+      <div class="root">Orchestration<small>Environments · Dependencies · State</small></div>
+      <div class="branch">
+        Kubernetes<br />GitOps
+        <div class="rendering">Kubernetes<br />Rendering</div>
+      </div>
+      <div class="branch">Terraform<br />OpenTofu</div>
+      <div class="branch">Commands<br />OCI images</div>
     </div>
     <figcaption>
-      In the <a href={base + '/orchestration/end-to-end-example/'}>shop example</a>,
-      Nyl publishes the web service’s manifests once it has both the image digest
-      and the database host.
+      Kubernetes GitOps builds on Nyl’s renderer. You can use both without
+      orchestration, or orchestrate an environment that has no Kubernetes cluster.
     </figcaption>
   </figure>
 
   <nav aria-label="Start reading">
     <a href={base + '/start/getting-started/'}>Get started →</a>
+    <a href={base + '/start/introduction/'}>Introduction</a>
     <a href={base + '/start/design-principles/'}>Design principles</a>
     <a href={base + '/reference/cli/'}>CLI reference</a>
   </nav>
@@ -69,46 +71,47 @@ const summaries: Record<string, string> = {
     margin: 1rem 0 1.25rem;
     padding: 1.5rem 0 1rem;
   }
-  .flow {
+  .tree {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     text-align: center;
-    font: 600 1rem/1.4 var(--__sl-font-mono);
+    font: 600 0.9375rem/1.4 var(--__sl-font);
+    --line: 1px solid var(--sl-color-accent);
   }
-  small, figcaption, nav {
-    font: 0.925rem/1.5 var(--__sl-font);
+  .root {
+    grid-column: 1 / -1;
+    font: 1.375rem/1.25 var(--nyl-serif);
   }
   small, figcaption {
     display: block;
     color: var(--sl-color-gray-3);
-    font-size: 0.85rem;
+    font: 0.875rem/1.5 var(--__sl-font);
   }
-  .output {
-    font-size: 0.8125rem;
-    font-weight: 400;
-    color: var(--sl-color-text-accent);
-  }
-  .output::before, .output::after, .destination::before {
+  .root::after, .branch::before, .rendering::before {
     content: '';
     display: block;
-    width: 1px;
-    background: currentColor;
+    width: 0;
     height: 1rem;
-    margin: 0.25rem auto;
+    margin-inline: auto;
+    border-left: var(--line);
   }
-  .output::after { margin-bottom: 0; }
-  .destination {
-    grid-column: 1 / -1;
-    width: 50%;
-    justify-self: center;
-    border-top: 1px solid var(--sl-color-text-accent);
+  .root::after, .rendering::before { margin-top: 0.375rem; }
+  .branch::before, .rendering::before { margin-bottom: 0.375rem; }
+  .branch { position: relative; }
+  .branch::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: var(--line);
   }
-  .destination::before {
-    background: var(--sl-color-text-accent);
-    margin-top: 0;
+  .branch:nth-child(2)::after { left: 50%; }
+  .branch:last-child::after { right: 50%; }
+  figcaption { margin-top: 1.25rem; }
+  @media (max-width: 25rem) {
+    .tree { font-size: 0.8125rem; }
   }
-  figcaption { margin-top: 1rem; }
   nav {
+    font: 0.925rem/1.5 var(--__sl-font);
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
