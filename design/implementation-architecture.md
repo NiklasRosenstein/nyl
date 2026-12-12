@@ -58,8 +58,8 @@ nyl-cli ─┬─► nyl-orchestration ─┬► nyl-core (types + traits)
   `nyl-collections`, so the compiler rejects any direct Git, process, or
   cluster call from orchestration; `nyl-cli` passes in
   the implementations from `nyl-state` and `nyl-units`.
-- Plugin drivers, when added, implement the same driver trait through a
-  process adapter in `nyl-units`.
+- [Deferred plugin drivers](../ROADMAP.md#driver-scope-m7) would implement the
+  same driver trait through a process adapter in `nyl-units`.
 - A unit kind's declaration and its driver live in one module of `nyl-units`,
   so the rules of a kind, such as which capabilities a spec enables, are not
   split across crates. `nyl-render` never depends on `nyl-units`: the CLI
@@ -182,9 +182,9 @@ fn plan(snapshot: &EnvironmentSnapshot, source: &RenderedSource, now: Timestamp)
   and `orchestration_signal_test` sends SIGTERM to the real binary.
 - Golden files cover every state-file kind and schema version, so format
   changes are deliberate.
-- A driver conformance suite runs against every driver and, later, every plugin
-  adapter: `Supported` handling, secret masking, deterministic execution-key
-  inputs, and the declared recovery policy. Tests needing real Terraform,
+- A driver conformance suite runs against every built-in driver and would
+  also apply to any future plugin adapter: `Supported` handling, secret
+  masking, deterministic execution-key inputs, and the declared recovery policy. Tests needing real Terraform,
   OpenTofu, or Docker compile only with the `tier2` Cargo feature and fail
   when a tool is missing; a required CI job runs them with the tools
   installed. Test-only fake kinds stand in for built-in kinds in scenarios.

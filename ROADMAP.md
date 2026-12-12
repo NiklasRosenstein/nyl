@@ -176,12 +176,41 @@ Each built-in unit kind lives in one module of the `nyl-units` crate: its declar
 | Storage | Desired snapshots, receipts, artifact descriptors, promotion records, coordination |
 | Interfaces | One CLI and machine interface over the same operations and observations |
 
-Drivers are Rust implementations behind one internal trait with advertised
-capabilities (plan, reconcile, detect drift, attest, inspect, teardown). The command unit is
-the extension point for tools without a dedicated driver. Every type crossing
-the trait is serializable, so plugin drivers (executables with their own unit
-API group, speaking a versioned JSON protocol) remain possible; the protocol
-itself is an M7 decision, not part of the initial scope.
+### Driver scope (M7)
+
+Keep the current built-in Rust drivers. Each advertises its capabilities
+through the internal `Driver` trait, including planning, reconciliation,
+drift detection, attestation, inspection and teardown. Use `Command` for
+tools without a dedicated driver.
+
+Make the [Command contract](design/orchestration-core.md#command-unit) the
+extension point for scripts in any language. Provide a small reference SDK
+in Python and a shared conformance suite. The proposed `hooks` shorthand
+lets a single program dispatch on `NYL_OPERATION` while the unit declares
+exactly which operations Nyl may invoke.
+
+The [platform](nyl/tests/scenarios/reference/platform/project/nyl/units.yaml)
+and [preview](nyl/tests/scenarios/reference/preview/project/nyl/units.yaml)
+scenarios use `Command` for project-specific seeding. The
+[DNS walkthrough](nyl/tests/scenarios/walkthroughs/observed-value/project/scripts/dns.sh)
+only records a load balancer address in a file. Keep both as commands.
+The [health walkthrough](nyl/tests/scenarios/walkthroughs/attested-evidence/project/nyl/units.yaml)
+uses the existing `attest` step to report a check against a receipt. Whether
+that evidence qualifies for promotion remains a separate M7 question.
+
+Add a typed driver when recurring use requires Nyl to enforce a tool-specific
+rule that scripts cannot expose through `Command`. For example, Terraform
+claims a backend and workspace so two units cannot manage the same state.
+Revisit DNS if projects need Nyl to identify conflicting record owners or
+verify ownership before deleting a record. Keep those rules in the driver.
+
+Defer the [plugin protocol](design/orchestration-core.md#plugin-drivers),
+registration and pinning. Revisit them when a concrete integration needs
+both a typed driver and distribution independent of Nyl. The internal
+`Driver` trait uses serializable data, leaving a process adapter possible.
+A public protocol would also need compatibility guarantees and a way to
+preserve Nyl's secret handling, cancellation and recovery across process
+failures. None of the scenarios above requires that cost.
 
 ### Resource model and scope
 
@@ -968,7 +997,6 @@ reasons to delay independent work.
 | Decision | Needed by |
 | --- | --- |
 | Command unit isolation beyond the declared environment | M7 |
-| Plugin driver protocol, registration, and pinning | M7 |
 | Built-in approver lookups beyond GitHub, starting with GitLab protected-environment approvals | After M3 |
 | Additional image build backends and registry-specific image deletion | After M4 |
 | Signed state and publication commits (GPG/SSH): Git's signing configuration or a project setting, CI keys beside `[git]` credentials, and a stable error when a required key is missing | After M3 |

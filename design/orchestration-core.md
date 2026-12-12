@@ -4802,9 +4802,9 @@ orchestration:
 
 ### Plugin drivers
 
-Plugins are not part of the initial scope; this is the direction the serializable
-boundary keeps open, to be decided in M7 once command units have shown which
-drivers are needed.
+[M7 defers plugin drivers](../ROADMAP.md#driver-scope-m7). The following
+sketch describes a possible process adapter if a typed integration needs
+independent distribution. Nyl supports no plugin registration or wire protocol.
 
 - A plugin is an executable, such as `nyl-driver-helmfile`, declared in
   `nyl.toml` with a pinned version and digest. It speaks a versioned JSON
@@ -4819,10 +4819,66 @@ drivers are needed.
   checkpoints, receipts, transition commits, secret admission, transcript masking, and deadlines.
 - A plugin runs with the runner's permissions, like a command unit; pinning by
   digest is the supply-chain control.
-- The command unit is the protocol's step zero: one command, without a schema
-  or lifecycle verbs.
+- A `Command` program uses the built-in driver's file and exit-code conventions.
+  It does not register a kind or speak the proposed protocol.
 
 ## Command unit
+
+The lifecycle resembles a resource in a Terraform provider. A program can
+reconcile a DNS record, check for drift and remove the record. The distinction
+is what Nyl learns about that record. A Terraform resource can refresh typed
+state and plan attribute changes or replacement. A Command reports clean,
+drifted or unknown. Its plan describes whether to run the program or tear
+down its effects. It cannot tell an approver which DNS records would change.
+
+For example, a program can return a record ID for teardown. A drift check
+receives the desired values alone, so it needs a stable way to find the
+record, such as its zone, name and type. The program must verify ownership
+before changing or deleting it. Use a typed integration when Nyl needs to
+check ownership across units or present a native plan for approval.
+
+### Shared command hooks (M7 proposal)
+
+One program can already handle several operations. The proposed shorthand
+lets the author specify the argument vector once.
+
+```yaml
+apiVersion: units.gitops.nyl/v1
+kind: Command
+metadata: {name: dns}
+spec:
+  files: ["scripts/dns.py"]
+  values: {zone: example.com, name: api, type: A, address: "192.0.2.1"}
+  command: [python3, scripts/dns.py]
+  hooks: [detectDrift, attest, teardown, fingerprint]
+  outputs: {recordId: {type: string}}
+  attestations: [{name: resolvable}]
+```
+
+Each listed hook takes the exact argument vector of `command`. A separate
+vector remains valid for any other hook. Reject unknown or repeated names
+and a hook supplied both ways. Expand before validation, capability checks
+and execution key calculation so switching spellings alone does not repeat
+an effect. Listing `teardown` opts into the same default deletion policy as
+an explicit teardown command. Never discover hooks by running the program.
+
+The proposed Python SDK dispatches one handler per process. The signatures
+below give other languages the same contract to test against.
+
+| Python decorator | `NYL_OPERATION` | Successful handler result |
+| --- | --- | --- |
+| `@app.reconcile` | `reconcile` | Write the returned output mapping to `NYL_OUTPUTS`. |
+| `@app.detect_drift` | `detect-drift` | Exit 2 for true and 0 for false. |
+| `@app.attest` | `attest` | Write boolean results as `pass` or `fail` to `NYL_ATTESTATIONS`. |
+| `@app.teardown` | `teardown` | Return normally after removal using the stored values and receipt outputs. |
+| `@app.fingerprint` | `fingerprint` | Write a deterministic string to stdout. Keep logs on stderr. |
+
+Test SDKs as subprocesses with the same input files, environment and
+expected results. Include missing handlers, invalid results and exceptions.
+In particular, a failed drift check must never exit 2, and an unavailable
+health check must remain distinguishable from a recorded failing check.
+
+### Explicit command steps
 
 ```yaml
 apiVersion: units.gitops.nyl/v1
