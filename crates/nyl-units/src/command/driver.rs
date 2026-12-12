@@ -488,19 +488,9 @@ impl Driver for CommandDriver {
             return Ok(expanded);
         };
         let hooks: Vec<CommandHook> = serde_json::from_value(hooks).map_err(|err| format!("spec.hooks: {err}"))?;
+        CommandHook::check_list(&hooks, |hook| expanded.get(hook.field()).is_some())?;
         for hook in hooks {
-            let field = match hook {
-                CommandHook::DetectDrift => "detectDrift",
-                CommandHook::Attest => "attest",
-                CommandHook::Teardown => "teardown",
-                CommandHook::Fingerprint => "fingerprint",
-            };
-            if expanded.get(field).is_some() {
-                return Err(format!(
-                    "spec.hooks: {field} occurs twice or also has an explicit spec.{field}"
-                ));
-            }
-            expanded[field] = spec["command"].clone();
+            expanded[hook.field()] = spec["command"].clone();
         }
         Ok(expanded)
     }
@@ -913,6 +903,7 @@ mod tests {
         );
         for invalid in [
             json!({"command":["run"], "hooks":["plan"]}),
+            json!({"command":["run"], "hooks":[{"teardown":null}]}),
             json!({"command":["run"], "hooks":["attest"]}),
             json!({"command":["run"], "hooks":["teardown","teardown"]}),
             json!({"command":["run"], "hooks":["fingerprint"], "fingerprint":["other"]}),

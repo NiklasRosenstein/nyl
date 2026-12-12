@@ -44,6 +44,19 @@ spec:
   outputs: {recordId: {type: string}, unit: {type: string}, env: {type: string}}
   attestations: [{name: ready}]
 """
+    # A trailing colon turns the name into a map with a null value.
+    declaration.write_text(shared + "  hooks:\n    - teardown:\n")
+    invalid = subprocess.run(
+        [cli, "validate", "--offline"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert invalid.returncode == 1
+    assert "spec.hooks" in invalid.stderr
+
     declaration.write_text(shared + hooks + "\n")
     run("git", "add", ".")
     run("git", "commit", "-qm", "Shared hooks")

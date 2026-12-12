@@ -9,13 +9,51 @@ use serde::{Deserialize, Serialize};
 pub const KIND_COMMAND: &str = "Command";
 
 /// Optional operations that can reuse the reconcile argument vector.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub enum CommandHook {
     DetectDrift,
     Attest,
     Teardown,
     Fingerprint,
+}
+
+impl CommandHook {
+    const ALL: [Self; 4] = [Self::DetectDrift, Self::Attest, Self::Teardown, Self::Fingerprint];
+
+    pub(super) fn field(self) -> &'static str {
+        match self {
+            Self::DetectDrift => "detectDrift",
+            Self::Attest => "attest",
+            Self::Teardown => "teardown",
+            Self::Fingerprint => "fingerprint",
+        }
+    }
+
+    pub(super) fn check_list(hooks: &[Self], explicit: impl Fn(Self) -> bool) -> std::result::Result<(), String> {
+        for (i, &hook) in hooks.iter().enumerate() {
+            let field = hook.field();
+            if hooks[..i].contains(&hook) {
+                return Err(format!("spec.hooks[{i}]: duplicate hook {field}"));
+            }
+            if explicit(hook) {
+                return Err(format!("spec.hooks[{i}]: {field} also has an explicit spec.{field}"));
+            }
+        }
+        Ok(())
+    }
+}
+
+// A derived enum decoder also accepts {"teardown": null}. A stray YAML
+// colon must never enable a lifecycle operation.
+impl<'de> Deserialize<'de> for CommandHook {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
+        let name = String::deserialize(deserializer)?;
+        Self::ALL
+            .into_iter()
+            .find(|hook| hook.field() == name)
+            .ok_or_else(|| serde::de::Error::custom(format!("unknown command hook {name:?}")))
+    }
 }
 
 /// Runs commands from the environment's source commit.
@@ -65,25 +103,34 @@ pub struct CommandSpec {
 }
 
 impl CommandSpec {
+    fn explicit(&self, hook: CommandHook) -> Option<&[String]> {
+        match hook {
+            CommandHook::DetectDrift => self.detect_drift.as_deref(),
+            CommandHook::Attest => self.attest.as_deref(),
+            CommandHook::Teardown => self.teardown.as_deref(),
+            CommandHook::Fingerprint => self.fingerprint.as_deref(),
+        }
+    }
+
+    fn has_hook(&self, hook: CommandHook) -> bool {
+        self.explicit(hook).is_some() || self.hooks.contains(&hook)
+    }
+
     /// What the kind supports for this spec: declared outputs always,
     /// teardown only with a `teardown` step.
     pub fn support(&self) -> KindSupport {
         KindSupport {
             declared_outputs: true,
-            teardown: self.teardown.is_some(),
+            teardown: self.has_hook(CommandHook::Teardown),
         }
     }
 
     pub fn validate(&self) -> Result<()> {
         validate_argv("spec.command", &self.command)?;
-        for (field, argv) in [
-            ("spec.detectDrift", &self.detect_drift),
-            ("spec.attest", &self.attest),
-            ("spec.teardown", &self.teardown),
-            ("spec.fingerprint", &self.fingerprint),
-        ] {
-            if let Some(argv) = argv {
-                validate_argv(field, argv)?;
+        CommandHook::check_list(&self.hooks, |hook| self.explicit(hook).is_some()).map_err(CoreError::config)?;
+        for hook in CommandHook::ALL {
+            if let Some(argv) = self.explicit(hook) {
+                validate_argv(&format!("spec.{}", hook.field()), argv)?;
             }
         }
         for (index, pattern) in self.files.iter().enumerate() {
@@ -100,7 +147,7 @@ impl CommandSpec {
         if !(self.values.is_null() || self.values.is_object()) {
             return Err(CoreError::config("spec.values must be an object"));
         }
-        if self.attest.is_some()
+        if self.has_hook(CommandHook::Attest)
             && self
                 .common
                 .attestations
@@ -134,6 +181,34 @@ mod tests {
         let spec: CommandSpec = serde_json::from_value(spec)?;
         spec.validate()?;
         Ok(spec)
+    }
+
+    #[test]
+    fn hooks_require_strings_even_for_unit_variants() {
+        for hook in CommandHook::ALL {
+            let name = serde_json::to_value(hook).unwrap();
+            assert_eq!(serde_json::from_value::<CommandHook>(name).unwrap(), hook);
+            assert!(serde_json::from_value::<CommandHook>(json!({(hook.field()): null})).is_err());
+        }
+    }
+
+    #[test]
+    fn typed_specs_validate_shared_hooks_before_driver_expansion() {
+        let spec = command(json!({"command":["run"], "hooks":["teardown"]})).unwrap();
+        assert_eq!(
+            spec.common.effective_deletion_policy(spec.support()),
+            DeletionPolicy::Teardown
+        );
+        command(json!({"command":["run"], "hooks":["teardown"], "deletionPolicy":"Teardown"})).unwrap();
+        command(json!({"command":["run"], "hooks":["attest"], "attestations":[{"name":"ready"}]})).unwrap();
+        for invalid in [
+            json!({"command":["run"], "hooks":[{"teardown":null}]}),
+            json!({"command":["run"], "hooks":["attest"]}),
+            json!({"command":["run"], "hooks":["teardown","teardown"]}),
+            json!({"command":["run"], "hooks":["fingerprint"], "fingerprint":["other"]}),
+        ] {
+            assert!(command(invalid.clone()).is_err(), "{invalid}");
+        }
     }
 
     #[test]
