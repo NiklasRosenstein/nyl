@@ -1,0 +1,66 @@
+---
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import { Icon } from '@astrojs/starlight/components';
+import Topics from 'starlight-sidebar-topics/components/Sidebar.astro';
+
+const current = Astro.locals.starlightSidebarTopics.topics.find((topic) => topic.isCurrent);
+---
+
+<div class="sl-hidden md:sl-block">
+  <Topics />
+</div>
+{current && (
+  <details class="sections md:sl-hidden">
+    <summary>
+      <span>
+        {current.label}
+        {current.badge && <small>{current.badge.text}</small>}
+      </span>
+      <span class="switch">
+        Switch section
+        <Icon name="right-caret" size="1rem" />
+      </span>
+    </summary>
+    <Topics />
+  </details>
+)}
+<Default><slot /></Default>
+
+<style>
+  .sections {
+    border-bottom: 1px solid var(--sl-color-hairline);
+    padding-bottom: 0.5rem;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--sl-color-white);
+    font: 1.25rem/1.25 var(--nyl-serif);
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker { display: none; }
+  small, .switch {
+    font: var(--sl-text-xs)/1.5 var(--__sl-font);
+    color: var(--sl-color-gray-3);
+  }
+  small { display: block; }
+  .switch {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.25rem;
+    color: var(--sl-color-accent);
+  }
+  details[open] .switch :global(svg) { transform: rotate(90deg); }
+  .sections :global(li:has(.starlight-sidebar-topics-current)),
+  .sections :global(.starlight-sidebar-topics)::after {
+    display: none;
+  }
+  .sections :global(.starlight-sidebar-topics a) {
+    min-height: 2.75rem;
+  }
+</style>
