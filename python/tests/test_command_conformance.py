@@ -32,7 +32,13 @@ FIXTURE = Path(__file__).with_name("command_fixture.py")
         ("unknown", {}, 1, None),
     ],
 )
-def test_command_contract(tmp_path, operation, values, status, expected):
+def test_command_contract(
+    tmp_path: Path,
+    operation: str,
+    values: dict[str, object],
+    status: int,
+    expected: dict[str, object] | str | None,
+) -> None:
     argv = (
         json.loads(os.environ["NYL_COMMAND_FIXTURE"])
         if "NYL_COMMAND_FIXTURE" in os.environ
@@ -63,8 +69,8 @@ def test_command_contract(tmp_path, operation, values, status, expected):
     if operation == "fingerprint":
         assert run.stdout == (expected or "")
         if "NYL_COMMAND_FIXTURE" not in os.environ:
-            for source in ("Python", "descriptor", "child"):
-                assert f"{source} diagnostic" in run.stderr
+            for origin in ("Python", "descriptor", "child"):
+                assert f"{origin} diagnostic" in run.stderr
     if result.exists():
         raw = result.read_text(encoding="utf-8")
         if status:

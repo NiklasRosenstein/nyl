@@ -43,28 +43,28 @@ app = Command()
 
 
 @app.reconcile
-def reconcile(ctx: Context):
+def reconcile(ctx: Context) -> dict[str, str]:
     record = records.upsert(ctx.values["name"], ctx.values["address"])
     return {"recordId": record.id}
 
 
 @app.detect_drift
-def detect_drift(ctx: Context):
+def detect_drift(ctx: Context) -> bool:
     return records.lookup(ctx.values["name"]) != ctx.values["address"]
 
 
 @app.attest
-def attest(ctx: Context):
+def attest(ctx: Context) -> dict[str, bool]:
     return {"resolvable": records.resolves(ctx.values["name"])}
 
 
 @app.teardown
-def teardown(ctx: Context):
+def teardown(ctx: Context) -> None:
     records.delete(ctx.outputs["recordId"])
 
 
 @app.fingerprint
-def fingerprint(ctx: Context):
+def fingerprint(ctx: Context) -> str:
     return records.__version__
 
 

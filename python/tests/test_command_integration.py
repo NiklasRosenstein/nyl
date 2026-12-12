@@ -8,17 +8,18 @@ import sys
 from pathlib import Path
 
 
-def test_shared_hooks_and_equivalent_explicit_steps(cli, tmp_path):
+def test_shared_hooks_and_equivalent_explicit_steps(cli: Path, tmp_path: Path) -> None:
     env = {**os.environ, "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"]}
 
-    def run(*args):
+    def run(*args: str | Path) -> str:
         return subprocess.run(
             args, cwd=tmp_path, env=env, check=True, capture_output=True, text=True, timeout=30
         ).stdout
 
-    def unit(operation, *args):
+    def unit(operation: str, *args: str) -> dict[str, object]:
         report = json.loads(run(cli, operation, "-e", "dev", "-o", "json", *args))
-        return report["environments"][0]["units"]["dns"]
+        result: dict[str, object] = report["environments"][0]["units"]["dns"]
+        return result
 
     run("git", "init", "-q", "-b", "main")
     run("git", "config", "user.name", "Command test")
