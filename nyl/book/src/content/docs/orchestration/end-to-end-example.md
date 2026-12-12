@@ -2,16 +2,21 @@
 title: 'End-to-end example'
 ---
 
-This page builds one environment from start to finish, first on a workstation
-and then in GitHub Actions: a `dev` environment whose single reconcile builds a
-container image, applies an OpenTofu configuration, and publishes Kubernetes
-manifests that consume both the image digest and the OpenTofu output, and a
-preview environment for every pull request that is removed when the pull
-request closes or expires. The same project, the same commands, and the same
-Git state serve both: a job in CI differs from a run on your laptop only in
-the credentials it holds. GitLab pipelines arrive with the CI adapters
-(M8); this page uses GitHub Actions, and every step is an ordinary `nyl`
-invocation that any CI system can run.
+The shop project runs three [units](/nyl/orchestration/runs/#units) in a
+`dev` [environment](/nyl/orchestration/environments-and-state/). One builds
+a container image, another provisions a database with OpenTofu and the third
+[publishes Kubernetes manifests](/nyl/orchestration/resource-guides/kubernetes-publication/)
+using the image digest and database host.
+
+[Run it locally](#run-it-locally) first. The [GitHub Actions workflow](#run-it-in-ci)
+uses the same project and Git state, and adds a preview environment for each
+pull request. The preview is removed when the pull request closes or expires.
+You can run the same Nyl commands in other CI systems. The GitLab adapter
+is planned for M8.
+
+*To follow along locally, you’ll need Git, OpenTofu, Docker with Buildx and
+a registry you can push to. The [local setup](#run-it-locally) includes a
+temporary registry.*
 
 :::note[Where the listings come from]
 OpenTofu and Docker were not available where this page was written, so every

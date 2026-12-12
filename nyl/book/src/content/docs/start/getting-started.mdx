@@ -1,11 +1,13 @@
 ---
-title: 'Getting Started'
+title: 'Getting started'
 ---
 
-import { Steps } from '@astrojs/starlight/components';
-import LinkCards from '../../../components/LinkCards.astro';
+Render a Deployment on your laptop, then change its replica count. You’ll
+need Nyl and [Helm](https://helm.sh/docs/intro/install/). You won’t need a
+cluster for the first render.
 
-This guide gets you from an empty GitOps source project to rendered Kubernetes manifests, then points you at the workflow that matches how you deploy.
+If you want to run a whole environment, follow the
+[shop example](/nyl/orchestration/end-to-end-example/) after installation.
 
 ## Installation
 
@@ -15,7 +17,7 @@ Add Nyl to your `mise.toml`:
 
 ```toml
 [tools."github:NiklasRosenstein/nyl"]
-version = "0.4.1"
+version = "0.7.0"
 version_prefix = "v"
 ```
 
@@ -25,7 +27,7 @@ Then install it:
 mise install
 ```
 
-### From Release
+### Linux x86-64 release
 
 ```bash
 curl -LO https://github.com/NiklasRosenstein/nyl/releases/latest/download/nyl-x86_64-unknown-linux-gnu.tar.gz
@@ -33,16 +35,17 @@ tar xzf nyl-x86_64-unknown-linux-gnu.tar.gz
 sudo mv nyl /usr/local/bin/
 ```
 
-### From Source
+### From source
+
+From the root of the Nyl repository, run
 
 ```bash
-cd nyl
-cargo build --release
+cargo build --release -p nyl
 ```
 
-The binary will be available at `nyl/target/release/nyl` when building from the repository root.
+The binary will be available at `target/release/nyl` when building from the repository root.
 
-### Install Locally
+### Install locally with Cargo
 
 ```bash
 cd nyl
@@ -51,120 +54,95 @@ cargo install --path .
 
 This installs `nyl` to `~/.cargo/bin/nyl`.
 
-## Quick Start
+## Quick start
 
-<Steps>
+Create a [project](/nyl/start/core-concepts/#project) with
+[`nyl init`](/nyl/reference/cli/init/) and add a
+[component](/nyl/kubernetes-rendering/components/overview/) called `MyApp`.
+The `--minimal` option skips the GitOps setup.
 
-1. **Create a Project**
-
-   ```bash
-   nyl init platform --minimal
-   cd platform
-   ```
-
-   This creates:
-   - `nyl.toml` - Project configuration
-   - `components/` - Directory for components
-   - `applications/` - Application sources
-   - `config/` - Cluster, target, repository, and Argo CD policy resources
-
-2. **Add a Component**
-
-   ```bash
-   nyl create component v1.example.io MyApp
-   ```
-
-   This creates a new [local component](/nyl/kubernetes-rendering/components/authoring-local-components/) at `components/v1.example.io/MyApp/` with:
-   - `Chart.yaml` - Helm chart metadata
-   - `values.yaml` - Default values
-   - `values.schema.json` - JSON schema for validation
-   - `templates/deployment.yaml` - Kubernetes deployment template
-
-3. **Validate**
-
-   ```console
-   $ nyl validate
-   ✓ Found project config: nyl.toml
-   ✓ Components search path exists: components
-   ✓ Helm chart search path exists: .
-
-   ✓ Validation passed
-   ```
-
-   For CI, use strict mode to treat warnings as errors:
-
-   ```bash
-   nyl validate --strict
-   ```
-
-4. **Render**
-
-   Render a manifest file to stdout:
-
-   ```bash
-   nyl render apps.yaml
-   ```
-
-   For a targetless deterministic render, provide Kubernetes capabilities explicitly:
-
-   ```bash
-   nyl render --kube-version 1.31.0 --kube-api-versions v1,apps/v1 apps.yaml
-   ```
-
-   For target-aware rendering, scaffold a Cluster and target, update the Cluster's
-   capabilities, then select the target:
-
-   ```bash
-   git init
-   nyl create cluster local --context kind-kind
-   nyl capture cluster local
-   nyl create target dev
-   nyl render --target dev apps.yaml
-   ```
-
-   GitOps resource discovery follows Git visibility. Cluster creation records the
-   context without contacting Kubernetes; `nyl capture cluster` performs the live
-   capability refresh explicitly.
-
-</Steps>
-
-:::tip
-Every command takes the same path over the configuration in Git, so what you render here is what CI renders.
-:::
-
-## Project Structure
-
+```bash
+nyl init platform --minimal
+cd platform
+nyl create component v1.example.io MyApp
 ```
+
+Open `components/v1.example.io/MyApp/values.yaml`. It’s the values file for
+a Helm chart. The generated chart runs nginx with `replicaCount` set to one.
+
+In `components/v1.example.io/MyApp/templates/deployment.yaml`, replace
+`{{ include "chart.fullname" . }}` with `{{ .Release.Name }}`.
+This names the Deployment after the Helm release and avoids a call to a
+helper the generated chart doesn’t define.
+
+Create `apps.yaml` next to [`nyl.toml`](/nyl/reference/configuration/).
+The component’s name, `web`, becomes the Helm release name. Its `spec`
+overrides the chart’s default replica count.
+
+```yaml
+apiVersion: components.k8s.nyl/v1
+kind: v1.example.io/MyApp
+metadata:
+  name: web
+  namespace: default
+spec:
+  replicaCount: 3
+```
+
+[Check the project](/nyl/reference/cli/validate/) and
+[render the file](/nyl/reference/cli/render/). The two Kubernetes flags
+tell Helm which Kubernetes version and APIs to assume without contacting a cluster.
+
+```bash
+nyl validate
+nyl render --kube-version 1.31.0 --kube-api-versions v1,apps/v1 apps.yaml
+```
+
+Look for `spec.replicas` in the Deployment. It should be `3`. Change
+`replicaCount` in `apps.yaml` and run the render again. The chart’s
+defaults stay the same for anyone else who uses it.
+
+## Render for a cluster
+
+To use a live cluster’s capabilities for this render, replace `kind-kind`
+with the name of your kube context. This command reads the cluster’s version
+and supported APIs. It doesn’t apply the Deployment.
+
+```bash
+nyl render --context kind-kind apps.yaml
+```
+
+For CI, you can [record those capabilities in Git](/nyl/kubernetes-gitops/targets-and-clusters/#add-a-target-to-the-starter-project)
+in a resource called a [Cluster](/nyl/start/core-concepts/#cluster).
+A [deployment target](/nyl/start/core-concepts/#deploymenttarget) points to
+that Cluster. Once you have a target, you can
+[select it with `--target`](/nyl/kubernetes-rendering/cli-workflows/#choosing-a-cluster)
+and render this chart without giving CI cluster access.
+
+## Project structure
+
+Here are the files involved in the local render. The empty `applications/`
+and `config/` directories are for [GitOps projects](/nyl/kubernetes-gitops/project-structure/).
+
+```text
 platform/
-├── nyl.toml                  # Project configuration
-├── applications/             # Application sources
-├── config/
-│   ├── clusters/             # Concrete clusters and render capabilities
-│   ├── argocd-instances/     # Argo CD control planes and catalog defaults
-│   ├── targets/              # Cluster-to-publication bindings
-│   ├── repositories/         # Named Git coordinates
-│   ├── projects/             # Argo CD project policy
-│   └── application-groups/   # Application selection and lifecycle policy
-├── components/               # Component definitions
-│   └── v1.example.io/
-│       └── MyApp/
-│           ├── Chart.yaml
-│           ├── values.yaml
-│           ├── values.schema.json
-│           └── templates/
-│               └── deployment.yaml
-└── charts/                   # Optional: additional Helm chart search path
+├── nyl.toml
+├── apps.yaml
+└── components/
+    └── v1.example.io/
+        └── MyApp/
+            ├── Chart.yaml
+            ├── values.yaml
+            ├── values.schema.json
+            └── templates/
+                └── deployment.yaml
 ```
 
 ## Where to go next
 
-Take what you need. If Kubernetes is all you deploy, you never need Orchestration.
-
-<LinkCards
-  items={[
-    { title: 'Kubernetes GitOps', text: 'Publish plain YAML for Argo CD, Flux, or another reconciler.', href: '/kubernetes-gitops/' },
-    { title: 'CLI-First Workflows', text: 'Debugging, bootstrapping, testing, and direct cluster operations.', href: '/kubernetes-rendering/cli-workflows/' },
-    { title: 'Component System', text: 'Map Kubernetes-style resources to Helm charts.', href: '/kubernetes-rendering/components/overview/' },
-    { title: 'Configuration', text: 'Every `nyl.toml` setting.', href: '/reference/configuration/' },
-  ]}
-/>
+- [Write your own component](/nyl/kubernetes-rendering/components/authoring-local-components/)
+  to reuse a chart across services.
+- [Compare and apply changes](/nyl/kubernetes-rendering/cli-workflows/)
+  directly against a cluster.
+- [Publish the rendered YAML](/nyl/kubernetes-gitops/rendered-manifest-pattern/)
+  if Argo CD or Flux manages the cluster.

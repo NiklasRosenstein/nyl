@@ -2,11 +2,14 @@
 title: 'Component System'
 ---
 
-Nyl's component system lets you map Kubernetes-style resources to Helm charts with a predictable lookup model.
+A component lets you invoke a Helm chart from a Kubernetes-style YAML
+document. In [Getting started](/nyl/start/getting-started/#quick-start),
+`v1.example.io/MyApp` selects the chart and `spec.replicaCount` sets the
+number of replicas.
 
 For most teams, the default workflow is:
 
-1. Define local component charts under `components/<apiVersion>/<kind>/`.
+1. [Define local component charts](/nyl/kubernetes-rendering/components/authoring-local-components/) under `components/<apiVersion>/<kind>/`.
 2. Reference those components from manifests with:
    - `apiVersion: components.k8s.nyl/v1`
    - `kind: <apiVersion>/<kind>`
@@ -21,7 +24,7 @@ A Component resource is a compact wrapper around Helm rendering:
 - `metadata.namespace` is used as Helm release namespace (defaults to `default` if omitted).
 - `spec` is forwarded as Helm values.
 
-Cluster and DeploymentTarget values remain in Nyl's template context and are not
+[Cluster and DeploymentTarget values](/nyl/kubernetes-gitops/targets-and-clusters/#value-overlays) remain in Nyl's template context and are not
 forwarded automatically. Reference them explicitly in `spec` when the chart
 accepts the corresponding value:
 
