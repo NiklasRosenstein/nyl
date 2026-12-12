@@ -5,7 +5,7 @@ description: 'Publish rendered manifests to Git for Argo CD, Flux, or another re
 
 import GuideIndex from '../../../components/GuideIndex.astro';
 
-Nyl writes a directory of Kubernetes manifests for each deployment target.
+Nyl writes a directory of Kubernetes manifests for each [deployment target](/nyl/start/core-concepts/#deploymenttarget).
 Your CI job publishes those files to Git. Argo CD or Flux reads them from
 there, so you don’t need to install Nyl in the cluster.
 
@@ -17,7 +17,7 @@ to set up a repository and render a target.
 <GuideIndex
   items={[
     { title: 'Project Structure and Discovery', text: 'Resources are discovered project-wide, from the directory containing nyl.toml and beneath it.', href: '/kubernetes-gitops/project-structure/' },
-    { title: 'Targets and Cluster Variation', text: 'A Cluster models one destination; a DeploymentTarget binds it to deployment intent and publication coordinates.', href: '/kubernetes-gitops/targets-and-clusters/' },
+    { title: 'Targets and Cluster Variation', text: 'Add a target, record cluster capabilities and supply values for each deployment.', href: '/kubernetes-gitops/targets-and-clusters/' },
     { title: 'Release Inputs', text: 'Typed inputs that each DeploymentTarget binds, for values that differ per environment.', href: '/kubernetes-gitops/release-inputs/' },
     { title: 'Rendered Layout', text: 'The tree Nyl writes into a target\'s publication prefix.', href: '/kubernetes-gitops/rendered-layout/' },
     { title: 'Trust and Admission Boundaries', text: 'What Nyl validates and records, and why it is not the ultimate admission boundary.', href: '/kubernetes-gitops/security/' },

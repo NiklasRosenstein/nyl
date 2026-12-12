@@ -75,7 +75,7 @@ export default defineConfig({
             id: "start",
             label: "Get started",
             link: "/start/getting-started/",
-            items: ["index", "start/getting-started", "start/introduction", "start/design-principles"],
+            items: ["index", "start/getting-started", "start/introduction", "start/core-concepts", "start/design-principles"],
           },
           {
             id: "kubernetes-rendering",

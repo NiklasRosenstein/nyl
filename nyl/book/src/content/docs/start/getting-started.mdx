@@ -56,7 +56,10 @@ This installs `nyl` to `~/.cargo/bin/nyl`.
 
 ## Quick start
 
-Create a project and add a component called `MyApp`.
+Create a [project](/nyl/start/core-concepts/#project) with
+[`nyl init`](/nyl/reference/cli/init/) and add a
+[component](/nyl/kubernetes-rendering/components/overview/) called `MyApp`.
+The `--minimal` option skips the GitOps setup.
 
 ```bash
 nyl init platform --minimal
@@ -67,7 +70,14 @@ nyl create component v1.example.io MyApp
 Open `components/v1.example.io/MyApp/values.yaml`. It’s the values file for
 a Helm chart. The generated chart runs nginx with `replicaCount` set to one.
 
-Create `apps.yaml` next to `nyl.toml` and give the component a different value.
+In `components/v1.example.io/MyApp/templates/deployment.yaml`, replace
+`{{ include "chart.fullname" . }}` with `{{ .Release.Name }}`.
+This names the Deployment after the Helm release and avoids a call to a
+helper the generated chart doesn’t define.
+
+Create `apps.yaml` next to [`nyl.toml`](/nyl/reference/configuration/).
+The component’s name, `web`, becomes the Helm release name. Its `spec`
+overrides the chart’s default replica count.
 
 ```yaml
 apiVersion: components.k8s.nyl/v1
@@ -79,8 +89,9 @@ spec:
   replicaCount: 3
 ```
 
-Check the project and render the file. The two Kubernetes flags tell Helm
-which capabilities to assume without contacting a cluster.
+[Check the project](/nyl/reference/cli/validate/) and
+[render the file](/nyl/reference/cli/render/). The two Kubernetes flags
+tell Helm which Kubernetes version and APIs to assume without contacting a cluster.
 
 ```bash
 nyl validate
@@ -101,9 +112,12 @@ and supported APIs. It doesn’t apply the Deployment.
 nyl render --context kind-kind apps.yaml
 ```
 
-For CI, you can [record the capabilities in Git](/nyl/kubernetes-gitops/targets-and-clusters/)
-and render with `--target` instead. That way the CI job doesn’t need access
-to the cluster.
+For CI, you can [record those capabilities in Git](/nyl/kubernetes-gitops/targets-and-clusters/#add-a-target-to-the-starter-project)
+in a resource called a [Cluster](/nyl/start/core-concepts/#cluster).
+A [deployment target](/nyl/start/core-concepts/#deploymenttarget) points to
+that Cluster. Once you have a target, you can
+[select it with `--target`](/nyl/kubernetes-rendering/cli-workflows/#choosing-a-cluster)
+and render this chart without giving CI cluster access.
 
 ## Project structure
 

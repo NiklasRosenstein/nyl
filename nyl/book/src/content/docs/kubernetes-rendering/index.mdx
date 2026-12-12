@@ -5,13 +5,13 @@ description: 'Render Kubernetes manifests from Helm charts, components, and temp
 
 import GuideIndex from '../../../components/GuideIndex.astro';
 
-`nyl render` writes plain Kubernetes YAML to stdout. Start with a Helm chart,
+[`nyl render`](/nyl/reference/cli/render/) writes plain Kubernetes YAML to stdout. Start with a Helm chart,
 a [local component](/nyl/kubernetes-rendering/components/authoring-local-components/)
 or a template. You can [render your first Deployment](/nyl/start/getting-started/#quick-start)
 without a running cluster.
 
-When you’re ready to deploy, use `nyl diff` to compare the manifests with a
-cluster and `nyl apply` to update it. If a controller manages the cluster,
+When you’re ready to deploy, use [`nyl diff`](/nyl/reference/cli/diff/) to compare the manifests with a
+cluster and [`nyl apply`](/nyl/reference/cli/apply/) to update it. If a controller manages the cluster,
 you can [publish the YAML to Git](/nyl/kubernetes-gitops/) instead.
 
 ## Concepts
@@ -29,7 +29,7 @@ you can [publish the YAML to Git](/nyl/kubernetes-gitops/) instead.
 
 <GuideIndex
   items={[
-    { title: 'CLI-First Workflows', text: 'Compare a render with the live cluster and apply changes directly.', href: '/kubernetes-rendering/cli-workflows/' },
+    { title: 'Working directly with a cluster', text: 'Compare a render with the live cluster and apply changes directly.', href: '/kubernetes-rendering/cli-workflows/' },
     { title: 'Manifest validation', text: 'Run configured validators against the final Kubernetes manifests.', href: '/kubernetes-rendering/validation/manifest-validation/' },
     { title: 'Kyverno Policies', text: 'Mutate and validate resources at render time, before they reach the cluster.', href: '/kubernetes-rendering/validation/kyverno-policies/' },
     { title: 'Renovate Integration', text: 'A reusable Renovate preset for Helm chart version bumps.', href: '/kubernetes-rendering/renovate/' },

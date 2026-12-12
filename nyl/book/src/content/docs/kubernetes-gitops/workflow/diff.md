@@ -2,7 +2,13 @@
 title: 'Diff in Pull Requests'
 ---
 
-Compare the desired tree with the currently published deployment revision:
+Use [`nyl diff-tree`](/nyl/reference/cli/diff-tree/) to see which files a
+pull request would change in Git. Replace `production` with your
+[deployment target](/nyl/kubernetes-gitops/targets-and-clusters/) from
+[`nyl get targets`](/nyl/reference/cli/project-resources/#inspect-project-resources).
+To compare a file with a live cluster, use [`nyl diff`](/nyl/kubernetes-rendering/cli-workflows/#preview-cluster-changes).
+
+For a target that’s already been published, compare against the deployment branch.
 
 ```bash
 nyl diff-tree \

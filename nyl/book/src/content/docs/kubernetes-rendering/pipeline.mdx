@@ -2,7 +2,8 @@
 title: 'Rendering Pipeline'
 ---
 
-`nyl render`, `nyl diff`, `nyl apply`, and the rendered-tree commands share one
+[`nyl render`](/nyl/reference/cli/render/), [`nyl diff`](/nyl/reference/cli/diff/),
+[`nyl apply`](/nyl/reference/cli/apply/) and the rendered-tree commands share one
 manifest generation pipeline, so a local render and a CI render of the same
 declaration take [one path](/nyl/start/introduction/#one-declaration-one-path). Tree commands add target composition, policy,
 layout, and whole-target caching after each Release bundle has passed through
@@ -14,7 +15,7 @@ import { Steps } from '@astrojs/starlight/components';
 
 <Steps>
 
-1. Load project configuration and, when requested, resolve the target and its Cluster.
+1. Load project configuration and, when requested, resolve the [target and its Cluster](/nyl/kubernetes-gitops/targets-and-clusters/).
 2. Build the template context. Project secrets and admitted `NYL_*` environment variables enter it only with `--allow-secret-inputs`, for direct and tree commands alike.
 3. Load the input manifest file and render Jinja templates.
 4. Apply `--only-source-kind` filtering on top-level input resources (before expansion).
@@ -226,8 +227,9 @@ the explicit opt-in to a cluster the declaration does not describe:
 
 When the project declares DeploymentTargets, a target is always used, even with
 `--context`; the flag then only selects how to reach its Cluster, and Nyl checks
-that context against the Cluster's server. `render` with a target never
-connects. Without `--target` or `--context` and without targets, `diff`,
+that context against the Cluster's server. A target render uses the recorded
+capabilities. A chart can still read the live cluster if you explicitly
+request [`--lookup=live`](#helm-lookup). Without `--target` or `--context` and without targets, `diff`,
 `apply`, and `release` fail and name both flags.
 
 `render-tree`, `diff-tree`, and `publish-tree` have no such mode, so nothing

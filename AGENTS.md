@@ -653,9 +653,16 @@ The site is split into sections, each with its own sidebar
 | `nyl.toml` and editor schemas | `reference/` |
 | Usage guide for a resource | the owning section's `resource-guides/` |
 
-Explain a concept once, in its guide, and link to it; command pages document
-usage, options, and exit codes. Commands that share options document them on
-one page and link to it from the others.
+Write guides for readers arriving from search or another section. State any
+prerequisites in a short introductory sentence and link to the setup. Carry
+the same filenames and resource names through connected examples. Explain
+unfamiliar terms briefly on first use, linking concepts to their guide or
+`start/core-concepts`, resources to usage guides, commands to the CLI reference
+and individual fields to schema anchors. Link unfamiliar flags to the section
+that explains the choice. Keep the full explanation in one place.
+
+Command pages document usage, options, and exit codes. Commands that share
+options document them on one page and link to it from the others.
 
 Mechanics that are easy to miss:
 

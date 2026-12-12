@@ -2,7 +2,13 @@
 title: 'Authoring Local Components'
 ---
 
-Local components are standard Helm charts placed under configured component search roots.
+A [local component](/nyl/kubernetes-rendering/components/overview/) is a
+Helm chart in your project. Nyl uses the component’s kind to find the
+chart, then passes its `spec` to Helm as values.
+
+*Run these commands next to `nyl.toml`. If you followed
+[Getting started](/nyl/start/getting-started/#quick-start), keep your
+`MyApp` chart. This example adds a second component called `Nginx`.*
 
 ## Directory Contract
 
@@ -15,7 +21,7 @@ Each component must exist at:
   templates/
 ```
 
-With default configuration:
+The default [project configuration](/nyl/reference/configuration/) looks here.
 
 ```toml
 [project]
@@ -29,6 +35,9 @@ components/example/v1/Nginx/Chart.yaml
 ```
 
 ## Create a New Component
+
+Use [`nyl create component`](/nyl/reference/cli/create/#create-components)
+to generate the chart.
 
 ```bash
 nyl create component example/v1 Nginx
@@ -46,6 +55,11 @@ components/example/v1/Nginx/
 
 ## Consume the Component in a Manifest
 
+In `components/example/v1/Nginx/templates/deployment.yaml`, replace
+`{{ include "chart.fullname" . }}` with `{{ .Release.Name }}` as in
+[Getting started](/nyl/start/getting-started/#quick-start).
+Save the following file as `nginx.yaml` next to `nyl.toml`.
+
 ```yaml
 apiVersion: components.k8s.nyl/v1
 kind: example/v1/Nginx
@@ -60,11 +74,18 @@ spec:
 
 `spec` is passed to Helm as values, merged on top of chart defaults from `values.yaml`.
 
+Render the new file without a cluster. You should see a Deployment with
+three replicas.
+
+```bash
+nyl render --kube-version 1.31.0 --kube-api-versions v1,apps/v1 nginx.yaml
+```
+
 ## Inherit Platform Defaults
 
 A `nyl-component.yaml` next to `Chart.yaml` can declare
 [value imports](/nyl/kubernetes-rendering/components/value-imports/): selections of the
-effective Cluster and DeploymentTarget values that become chart value defaults.
+effective [Cluster and DeploymentTarget values](/nyl/kubernetes-gitops/targets-and-clusters/#value-overlays) that become chart value defaults.
 Invocations then supply only their own settings and overrides.
 
 ## Helm `lookup`

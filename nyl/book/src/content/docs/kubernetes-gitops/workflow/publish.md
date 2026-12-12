@@ -4,6 +4,13 @@ sidebar:
   label: 'Publish'
 ---
 
+*Start with a committed source revision and write access to the publication
+repository. [Check the render](/nyl/kubernetes-gitops/workflow/render/) before publishing.*
+
+[`nyl publish-tree`](/nyl/reference/cli/publish-tree/) pushes the rendered files
+to Git. Replace `production` with the name of your
+[deployment target](/nyl/kubernetes-gitops/targets-and-clusters/).
+
 ```bash
 nyl publish-tree --target production
 ```

@@ -13,15 +13,15 @@ context, you might spend an afternoon debugging a manifest that CI never
 produced.
 
 Nyl records the cluster’s capabilities in a
-[Cluster](/nyl/kubernetes-gitops/targets-and-clusters/) resource.
-Run `nyl capture cluster NAME` to refresh them, review the change and commit it.
-A target render can then use those capabilities offline. Credentials still
+[Cluster](/nyl/kubernetes-gitops/resource-guides/cluster/) resource.
+Run [`nyl capture cluster NAME`](/nyl/kubernetes-gitops/targets-and-clusters/#maintaining-cluster-capabilities) to refresh them, review the change and commit it.
+A [deployment target](/nyl/start/core-concepts/#deploymenttarget) can then use those capabilities offline. Credentials still
 belong in the tools and CI jobs that need them.
 
 ## Make experiments explicit
 
 Suppose you want to try a different image before changing the release. You
-can override an input with `--input` for a local render. Publication rejects
+can override an input with [`--input`](/nyl/reference/cli/render/#common-options) for a local render. Publication rejects
 that override. To ship the image, change the
 [release input](/nyl/kubernetes-gitops/release-inputs/) in the repository.
 

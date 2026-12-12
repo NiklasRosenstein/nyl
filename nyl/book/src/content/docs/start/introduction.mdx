@@ -6,7 +6,8 @@ import ShopExample from '../../../components/ShopExample.astro';
 
 Nyl is a command-line tool for managing infrastructure from Git. You can use
 it for a single task, like rendering a Helm chart, or to run a set of tasks
-that depend on each other.
+that depend on each other. [Core concepts](/nyl/start/core-concepts/)
+explains the terms you’ll see in project files.
 
 ## One declaration, one path
 
@@ -17,8 +18,8 @@ A separate build produces the service’s container image.
 <ShopExample />
 
 The repository declares where the web service gets those two values.
-When you run `nyl reconcile -e dev`, Nyl reads the environment’s state,
-decides which units need to run and passes their outputs to the publication.
+When you run [`nyl reconcile -e dev`](/nyl/reference/cli/reconcile/), Nyl reads the environment’s state,
+decides which [units](/nyl/orchestration/runs/#units) need to run and passes their outputs to the publication.
 Nyl’s renderer puts the image digest and database host into the manifests
 before Nyl publishes them to Git.
 

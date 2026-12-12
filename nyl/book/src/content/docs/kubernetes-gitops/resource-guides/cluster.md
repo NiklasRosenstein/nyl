@@ -2,6 +2,10 @@
 title: 'Using Cluster'
 ---
 
+A Cluster records the destination and Kubernetes APIs for one cluster.
+[Add a Cluster and target](/nyl/kubernetes-gitops/targets-and-clusters/#add-a-target-to-the-starter-project)
+to render against those APIs without a live connection.
+
 See the [Cluster resource reference](/nyl/reference/resources/k8s.nyl/v1/cluster/) for the API, example, and field definitions.
 
 Exactly one of `destination.server` and `destination.name` is required. Values
@@ -10,8 +14,10 @@ on the Cluster. Deployment intent such as `environment` belongs on a
 [`DeploymentTarget`](/nyl/reference/resources/k8s.gitops.nyl/v1/deployment-target/).
 
 The capability fields can be absent while scaffolding and updating a Cluster,
-but target rendering requires `kubeVersion` and at least one `apiVersions`
-entry.
+but target rendering requires
+[`kubeVersion`](/nyl/reference/resources/k8s.nyl/v1/cluster/#speckuberneteskubeversion)
+and at least one [`apiVersions`](/nyl/reference/resources/k8s.nyl/v1/cluster/#speckubernetesapiversions)
+entry. [Capture them from the cluster](/nyl/kubernetes-gitops/targets-and-clusters/#maintaining-cluster-capabilities).
 
 `clusterScopedKinds` records which kinds are cluster-scoped, as `group/Kind`
 with `core` for the core API group; every other kind in `apiVersions` is

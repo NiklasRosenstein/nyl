@@ -9,7 +9,8 @@ the web image while OpenTofu creates the database. Publishing the manifests
 has to wait for both. Nyl works out the order from the inputs each task
 needs.
 
-Each task is a *unit*. An *environment* selects the units to run and tells
+Each task is a [unit](/nyl/orchestration/runs/#units). An
+[environment](/nyl/orchestration/environments-and-state/) selects the units to run and tells
 Nyl where to record their results in Git. You can run the same environment
 locally and in CI.
 

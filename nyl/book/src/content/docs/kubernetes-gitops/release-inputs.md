@@ -2,7 +2,10 @@
 title: 'Release Inputs'
 ---
 
-A Release may declare typed inputs that each DeploymentTarget binds. The
+A [Release](/nyl/kubernetes-gitops/resource-guides/release/) can declare the
+values it needs, such as a container image and a replica count. Each
+[deployment target](/nyl/kubernetes-gitops/targets-and-clusters/) supplies
+values for its own deployment. The
 resources of the Release read them with
 [`{$fromInput: name}`](/nyl/reference/value-sources/#frominput), which keeps the
 input's type, and templates read them as `inputs.<name>` for string
