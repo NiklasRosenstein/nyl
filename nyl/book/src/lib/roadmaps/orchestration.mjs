@@ -12,7 +12,7 @@ export const orchestrationRoadmap = {
     intro: 'M6 is complete: `nyl promote` records what one environment proved in another, as a PromotionRecord in state or with `record: source` as a fast-forward commit in the Environment; `nyl get states`, `nyl get promotion-candidates`, and `nyl get promotions` show what would be promoted and why, and `status` shows the lineage; several paths can feed one environment, and a promotion that would drop a hotfix is refused until it is merged or superseded; value-only paths take each value from the state its consumer runs; and a publication\'s attestations count only for its current receipt. Continue with M7: continuous operation and the scope decision.',
     steps: [
       { text: 'Evaluate a scheduled or long-running runner and its observation cadence using M3–M6 evidence.', done: false },
-      { text: 'Decide which command-unit uses warrant typed drivers, and whether to add the plugin driver protocol.', done: false },
+      { text: 'Support shared [Command hooks](/nyl/orchestration/resource-guides/command/#one-program-for-several-hooks) and a Python SDK with cross-language conformance tests. [Defer the plugin protocol](https://github.com/NiklasRosenstein/nyl/blob/develop/ROADMAP.md#driver-scope-m7) until a typed integration needs independent distribution.', done: true },
       { text: 'Support minimum healthy durations and flapping guards over recorded observations.', done: false },
       { text: 'Evaluate application-level checks as promotion evidence.', done: false },
     ],
@@ -146,7 +146,7 @@ export const orchestrationRoadmap = {
       items: [
         { text: 'Evaluate a scheduled or long-running runner and its observation cadence using M3–M6 evidence. Converging units repair recorded drift automatically by default (`driftRepair`).', done: false },
         { text: 'Add an opt-in `nyl reconcile --detect-drift`: the run checks its current units for drift under its own lease, then repairs what drifted by `driftRepair`, all in one transition commit, so a scheduled job needs one command and no lease gap between `nyl detect-drift` and `nyl reconcile`. It reuses the drift detection path; without the flag, reconcile does not detect drift.', done: true },
-        { text: 'Decide which command-unit uses warrant typed drivers, and whether to add the plugin driver protocol.', done: false },
+        { text: 'Support shared [Command hooks](/nyl/orchestration/resource-guides/command/#one-program-for-several-hooks) and a Python SDK with cross-language conformance tests. [Defer the plugin protocol](https://github.com/NiklasRosenstein/nyl/blob/develop/ROADMAP.md#driver-scope-m7) until a typed integration needs independent distribution.', done: true },
         { text: 'Support minimum healthy durations and flapping guards over recorded observations.', done: false },
         { text: 'Evaluate application-level checks as promotion evidence.', done: false },
         { text: 'Record the selected direction and constraints in ROADMAP.md.', done: false },

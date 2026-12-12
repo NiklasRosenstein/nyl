@@ -263,6 +263,12 @@ description = "`nyl detect-drift`, `nyl attest`, and `nyl observe` report a driv
 author = "@NiklasRosenstein"
 
 [[entries]]
+id = "ecd21256-b6d0-4b94-afac-c155899be852"
+type = "feature"
+description = "Command units can reuse their command for `hooks: [detectDrift, attest, teardown, fingerprint]`. The Python package provides `nyl.command` to dispatch hooks and handle inputs, outputs, attestations and drift results"
+author = "@NiklasRosenstein"
+
+[[entries]]
 id = "3012f416-133e-4d6e-ad80-01ec3c6c785e"
 type = "fix"
 description = "Update `serde_json` to 1.0.157 to fix a stack overflow when parsing untrusted JSON, a validation bypass for raw values and invalid UTF-8 in error messages (RUSTSEC-2026-0650, RUSTSEC-2026-0649 and RUSTSEC-2026-0659)."
