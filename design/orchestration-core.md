@@ -4837,10 +4837,10 @@ record, such as its zone, name and type. The program must verify ownership
 before changing or deleting it. Use a typed integration when Nyl needs to
 check ownership across units or present a native plan for approval.
 
-### Shared command hooks (M7 proposal)
+### Shared command hooks
 
-One program can already handle several operations. The proposed shorthand
-lets the author specify the argument vector once.
+One program can handle several operations. Use `hooks` to specify the argument
+vector once.
 
 ```yaml
 apiVersion: units.gitops.nyl/v1
@@ -4862,7 +4862,7 @@ and execution key calculation so switching spellings alone does not repeat
 an effect. Listing `teardown` opts into the same default deletion policy as
 an explicit teardown command. Never discover hooks by running the program.
 
-The proposed Python SDK dispatches one handler per process. The signatures
+The Python SDK in `nyl.command` dispatches one handler per process. The signatures
 below give other languages the same contract to test against.
 
 | Python decorator | `NYL_OPERATION` | Successful handler result |
@@ -4917,12 +4917,12 @@ spec:
     kind's fixed variables;
   - `NYL_INPUTS`: path to a JSON file holding `{"values": …}` with the
     resolved `values`;
-  - `NYL_OUTPUTS`: path to an existing empty file, where the command writes
-    one JSON object of outputs;
+  - `NYL_OUTPUTS`: only during reconciliation, the path of an empty file
+    where the command writes one JSON object of outputs;
   - `NYL_ATTESTATIONS`: path to an existing empty file for attestation
     results, when the unit declares attestations it produces, except for
     `detectDrift` and `fingerprint`;
-  - `NYL_UNIT`, `NYL_ENVIRONMENT`, and `NYL_OPERATION` (`reconcile`,
+  - `NYL_UNIT` (except for fingerprinting), `NYL_ENVIRONMENT`, and `NYL_OPERATION` (`reconcile`,
     `detect-drift`, `attest`, `teardown`, or `fingerprint`);
   - variables and secrets admitted through the common `env` field (see
     [Credentials](#credentials)).

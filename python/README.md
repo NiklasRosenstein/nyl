@@ -23,6 +23,76 @@ for container in deployment.containers(include_init=True):
 `namespace` is the authored namespace. Resources without one return `None`,
 even when the Release or Argo CD Application has a destination namespace.
 
+## Command hooks
+
+Install the package in the Python interpreter on the Nyl runner. A
+[Command unit](https://niklasrosenstein.github.io/nyl/orchestration/resource-guides/command/)
+can run `command: [python3, scripts/record.py]` with
+`hooks: [detectDrift, attest, teardown, fingerprint]`. Declare `recordId`
+as a string output and `resolvable` as an attestation. Include the script
+and its local dependencies in `spec.files`.
+
+In this example, `records` is your DNS client. It must check ownership
+before updating or deleting a record.
+
+```python
+from nyl.command import Command, Context
+import records
+
+app = Command()
+
+
+@app.reconcile
+def reconcile(ctx: Context):
+    record = records.upsert(ctx.values["name"], ctx.values["address"])
+    return {"recordId": record.id}
+
+
+@app.detect_drift
+def detect_drift(ctx: Context):
+    return records.lookup(ctx.values["name"]) != ctx.values["address"]
+
+
+@app.attest
+def attest(ctx: Context):
+    return {"resolvable": records.resolves(ctx.values["name"])}
+
+
+@app.teardown
+def teardown(ctx: Context):
+    records.delete(ctx.outputs["recordId"])
+
+
+@app.fingerprint
+def fingerprint(ctx: Context):
+    return records.__version__
+
+
+if __name__ == "__main__":
+    app.run()
+```
+
+Each process dispatches one handler via `NYL_OPERATION`. `ctx.environment` is
+the environment name. Fingerprinting runs without secrets and with `ctx.unit`
+set to `None`. Keep fingerprint output deterministic. Only teardown has
+receipt outputs, which may be empty. Reconcile may return `None` for no outputs.
+
+Raise on an inconclusive check. Only a drift result of `True` requests repair.
+An attestation value of `False` records a failed check. Omit pending checks.
+The SDK reports handler exceptions by type to avoid logging sensitive data.
+Use stderr for diagnostics and keep credentials out of logs.
+
+### Testing another SDK
+
+Implement the behavior of [the reference fixture](tests/command_fixture.py)
+in your language. From this directory, run the same subprocess tests with a
+JSON argument vector. Use an absolute script path because the runner changes
+the working directory.
+
+```sh
+NYL_COMMAND_FIXTURE='["node","/path/to/fixture.js"]' uv run pytest tests/test_command_conformance.py
+```
+
 ## Rendering
 
 `NylClient(project, executable="nyl", timeout=120)` fixes the invocation directory

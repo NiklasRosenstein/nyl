@@ -8,6 +8,16 @@ use serde::{Deserialize, Serialize};
 /// Kind name of the built-in command unit.
 pub const KIND_COMMAND: &str = "Command";
 
+/// Optional operations that can reuse the reconcile argument vector.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum CommandHook {
+    DetectDrift,
+    Attest,
+    Teardown,
+    Fingerprint,
+}
+
 /// Runs commands from the environment's source commit.
 ///
 /// The command starts from an empty environment plus `PATH`, a fresh `HOME`,
@@ -26,6 +36,9 @@ pub struct CommandSpec {
     pub values: serde_json::Value,
     /// Argument vector of the reconcile step, executed without a shell. A relative first element is resolved against `workingDir`.
     pub command: Vec<String>,
+    /// Operations that reuse `command` and dispatch on `NYL_OPERATION`. List each once and omit its separate argument vector.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hooks: Vec<CommandHook>,
     /// Argument vector `nyl detect-drift` runs: exit 0 for clean, 2 for drift, anything else for an error.
     #[serde(rename = "detectDrift", default, skip_serializing_if = "Option::is_none")]
     pub detect_drift: Option<Vec<String>>,

@@ -185,7 +185,7 @@ tools without a dedicated driver.
 
 Make the [Command contract](design/orchestration-core.md#command-unit) the
 extension point for scripts in any language. Provide a small reference SDK
-in Python and a shared conformance suite. The proposed `hooks` shorthand
+in Python and a shared conformance suite. The `hooks` shorthand
 lets a single program dispatch on `NYL_OPERATION` while the unit declares
 exactly which operations Nyl may invoke.
 
