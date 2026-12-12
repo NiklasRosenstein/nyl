@@ -261,3 +261,9 @@ id = "7bfbb3c9-80a3-4a43-8387-b78e275b3b43"
 type = "fix"
 description = "`nyl detect-drift`, `nyl attest`, and `nyl observe` report a driver error that carries a code, such as `NYL-UNIT-INVALID`, with that code, its detail, and the driver's fix, as `nyl reconcile` does, instead of as `NYL-DRIVER-ERROR` with the code in the message and the engine's generic fix"
 author = "@NiklasRosenstein"
+
+[[entries]]
+id = "3012f416-133e-4d6e-ad80-01ec3c6c785e"
+type = "fix"
+description = "Update `serde_json` to 1.0.157 to fix a stack overflow when parsing untrusted JSON, a validation bypass for raw values and invalid UTF-8 in error messages (RUSTSEC-2026-0650, RUSTSEC-2026-0649 and RUSTSEC-2026-0659)."
+author = "@NiklasRosenstein"

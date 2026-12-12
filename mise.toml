@@ -118,7 +118,7 @@ run = "cargo tarpaulin --workspace --out Html --output-dir coverage"
 
 [tasks.security-audit]
 description = "Run security audit"
-dir = "nyl"
+dir = "."
 run = "cargo audit"
 
 [tasks.dist-init]
