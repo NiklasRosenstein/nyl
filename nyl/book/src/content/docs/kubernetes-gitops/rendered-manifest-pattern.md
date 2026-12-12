@@ -2,10 +2,19 @@
 title: 'Rendered Manifest Pattern'
 ---
 
-The rendered manifest pattern is the recommended Nyl deployment model. Nyl
-compiles trusted source configuration into ordinary Kubernetes YAML in a
-deployment Git revision. Argo CD reads plain recursive directories and does not
-run Nyl in the reconciliation path.
+A pull request changes one line in a Helm values file. Will it update a
+single Deployment, or will it also replace a Service? You can answer that
+during review by [comparing the rendered YAML](/nyl/kubernetes-gitops/workflow/diff/).
+
+In the rendered manifest pattern, CI runs Nyl and commits the manifests to a
+deployment branch. Argo CD or Flux reads the files directly. You can inspect
+the branch to see what the controller was asked to deploy. To find out what
+actually reached the cluster, check the controller’s sync status.
+
+The trade-off is an extra publication step and a second Git history to
+maintain. For a test cluster you manage yourself,
+[applying the manifests directly](/nyl/kubernetes-rendering/cli-workflows/)
+may be simpler.
 
 ## How the model fits together
 
@@ -33,8 +42,7 @@ commit that tree to the target revision.
 
 ## Quick start
 
-Initialize a Git repository with one cluster, deployment target, AppProject, and
-ApplicationGroup:
+Start with an empty repository. Substitute your Git URL and kube context below.
 
 ```bash
 mkdir platform && cd platform
@@ -48,16 +56,10 @@ The wizard detects the Git remote and current kube context, writes a compact
 `applications/` source directory. See [`nyl init`](/nyl/reference/cli/init/)
 for fully non-interactive flags and stdout mode.
 
-Then list the targets, and validate and render one:
-
-```console
-$ nyl get targets
-NAME        CLUSTER  PUBLICATION      PATH-PREFIX  FILE
-production  primary  platform@deploy  production   config/targets/production.yaml#document-1
-staging     staging  platform@deploy  staging      config/targets/staging.yaml#document-1
-```
+Confirm the target name, then validate the project and render it locally.
 
 ```bash
+nyl get targets
 nyl validate
 nyl render-tree --target production --output-dir deploy-worktree
 ```

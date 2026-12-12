@@ -639,7 +639,7 @@ workflow takes. A pull request whose behavior the docs no longer describe is
 not done. Describe what Nyl does today; mark work in progress as such, as the
 Orchestration section does.
 
-The site is split into header sections, each with its own sidebar
+The site is split into sections, each with its own sidebar
 (`nyl/book/astro.config.mjs`). Put content where readers look for it:
 
 | Content | Location under `nyl/book/src/content/docs/` |
@@ -670,8 +670,8 @@ Mechanics that are easy to miss:
   or is referenced by other resources there. A changed reference field updates
   that diagram.
 - The four layers (Kubernetes Rendering, Kubernetes GitOps, Orchestration, Domain
-  modeling) are listed once, in `src/lib/layers.mjs`. The header tabs, the
-  sidebar's layer rail, and the landing page read that list, so renaming or
+  modeling) are listed once, in `src/lib/layers.mjs`. The sidebar topics and
+  the landing page read that list, so renaming or
   reordering a layer updates it, `astro.config.mjs`, and the landing page's copy
   (`src/components/Landing.astro`) together.
 - Regenerate schemas after changing a resource's Rust doc comments or fields.

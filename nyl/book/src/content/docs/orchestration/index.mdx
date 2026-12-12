@@ -2,39 +2,34 @@
 title: 'Orchestration'
 ---
 
-import LinkCards from '../../../components/LinkCards.astro';
+import GuideIndex from '../../../components/GuideIndex.astro';
 
-:::caution[In development]
-Orchestration is in development. Environments, their state in Git, the [`nyl state` and `nyl lease`](/nyl/reference/cli/state/) commands,
-[Command](/nyl/orchestration/resource-guides/command/),
-[OciImage](/nyl/orchestration/resource-guides/oci-image/), and
-[Terraform and OpenTofu](/nyl/orchestration/resource-guides/terraform/) units,
-[KubernetesPublication](/nyl/orchestration/resource-guides/kubernetes-publication/) units, one
-environment's runs with [`nyl plan`](/nyl/reference/cli/plan/),
-[`nyl reconcile`](/nyl/reference/cli/reconcile/) (including `--local` runs,
-drift repair, and lifecycle work), and [`nyl status`](/nyl/reference/cli/status/),
-recovery with [`nyl recover`](/nyl/reference/cli/recover/),
-[`nyl detect-drift`, `nyl attest`](/nyl/reference/cli/detect-drift/), and
-[`nyl observe`](/nyl/reference/cli/observe/), and deletion with
-[`nyl teardown`](/nyl/reference/cli/teardown/),
-[`nyl hold` and `nyl resume`](/nyl/reference/cli/hold/), `nyl state
-delete`, runs over several environments, and approvals are available.
-Publication units may declare their target inline, observe Argo CD, and read observed values of the cluster; units can require attestations and
-observed values of other units. Preview environments, with their expiry and shared catalog, and the
-[end-to-end example](/nyl/orchestration/end-to-end-example/) are available. Promotion paths follow in M6. The [roadmap](/nyl/orchestration/roadmap/)
-tracks the milestones.
-:::
+In the [shop example](/nyl/orchestration/end-to-end-example/), you can build
+the web image while OpenTofu creates the database. Publishing the manifests
+has to wait for both. Nyl works out the order from the inputs each task
+needs.
 
-Orchestration makes Nyl a Git-driven reconciler for whole environments. Units
-such as commands, infrastructure configurations, container images, and
-Kubernetes publications run in dependency order, record their results in Git,
-and pass their outputs to the units that depend on them. Like everything in
-Nyl, a run takes [one path](/nyl/start/introduction/#one-declaration-one-path)
-whether it starts on a workstation or in CI.
+Each task is a *unit*. An *environment* selects the units to run and tells
+Nyl where to record their results in Git. You can run the same environment
+locally and in CI.
+
+Orchestration is in development. The [roadmap](/nyl/orchestration/roadmap/)
+tracks upcoming work, including promotion between environments.
+
+## Working with an environment
+
+- [Plan](/nyl/reference/cli/plan/) a run, [reconcile](/nyl/reference/cli/reconcile/)
+  the environment and check its [status](/nyl/reference/cli/status/).
+- [Inspect state and leases](/nyl/reference/cli/state/) or
+  [recover an interrupted run](/nyl/reference/cli/recover/).
+- [Check for drift](/nyl/reference/cli/detect-drift/) and
+  [observe values](/nyl/reference/cli/observe/) that other units need.
+- [Pause a unit](/nyl/reference/cli/hold/) or
+  [tear down an environment](/nyl/reference/cli/teardown/).
 
 ## Resources
 
-<LinkCards
+<GuideIndex
   mono
   items={[
     { title: 'Environment', text: 'Selects the units it runs and names where its state lives.', href: '/reference/resources/gitops.nyl/v1/environment/' },
@@ -49,7 +44,7 @@ whether it starts on a workstation or in CI.
 
 ## Guides
 
-<LinkCards
+<GuideIndex
   items={[
     { title: 'Environments and state', text: 'How state is stored, protected by a lease, and supported by Git hosts.', href: '/orchestration/environments-and-state/' },
     { title: 'Runs', text: 'How a run chooses its source commit, resolves references between units, decides what executes, and records the result.', href: '/orchestration/runs/' },
