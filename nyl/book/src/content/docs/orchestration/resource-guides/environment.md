@@ -6,7 +6,7 @@ See the [Environment resource reference](/nyl/reference/resources/gitops.nyl/v1/
 
 ## Selecting units
 
-An Environment is one place orchestration reconciles units into. Its
+An [environment](/nyl/orchestration/environments-and-state/) groups [units](/nyl/orchestration/runs/#units) that Nyl runs together. Its
 `unitSelector` matches literal unit `metadata.labels`; an empty selector
 selects every unit. Templates of the selected units see `spec.values` as
 `values`.

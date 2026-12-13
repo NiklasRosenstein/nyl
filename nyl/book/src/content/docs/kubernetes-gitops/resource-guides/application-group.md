@@ -2,9 +2,14 @@
 title: 'Using ApplicationGroup'
 ---
 
+An ApplicationGroup tells Nyl where to discover
+[Releases](/nyl/kubernetes-gitops/resource-guides/release/). A
+[deployment target](/nyl/kubernetes-gitops/targets-and-clusters/) selects
+groups by their labels.
+
 See the [ApplicationGroup resource reference](/nyl/reference/resources/k8s.gitops.nyl/v1/application-group/) for the API, example, and field definitions.
 
-`DeploymentTarget.spec.applicationGroupSelector.matchLabels` matches the group's
+[`DeploymentTarget.spec.applicationGroupSelector.matchLabels`](/nyl/reference/resources/k8s.gitops.nyl/v1/deployment-target/#specapplicationgroupselectormatchlabels) matches the group's
 static metadata labels. An empty target selector matches every group. After
 selection, `spec.enabled` may be structurally templated per target.
 

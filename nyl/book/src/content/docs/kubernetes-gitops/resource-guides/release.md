@@ -2,10 +2,14 @@
 title: 'Using Release'
 ---
 
+A Release gives a group of manifests a name and namespace. Put the Release
+at the top of the file, followed by the resources you want to deploy together.
+You can also include resources from other files.
+
 See the [Release resource reference](/nyl/reference/resources/k8s.nyl/v1/release/) for the API, example, and field definitions.
 
 [`nyl create release`](/nyl/reference/cli/create/#create-releases) writes a new
-Release into the source directory of a matching ApplicationGroup.
+Release into the source directory of a matching [ApplicationGroup](/nyl/kubernetes-gitops/resource-guides/application-group/).
 
 ## Multi-file releases
 

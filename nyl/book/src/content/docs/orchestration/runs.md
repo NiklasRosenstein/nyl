@@ -2,7 +2,8 @@
 title: 'Runs'
 ---
 
-A run reconciles one environment: it renders the environment's units at one
+A run reconciles one [environment](/nyl/orchestration/environments-and-state/).
+It renders the environment’s [units](#units) at one
 source commit, resolves the references between them, executes the units whose
 results are missing or out of date in dependency order, and records what
 happened in one transition commit per state ref. [`nyl plan`](/nyl/reference/cli/plan/)
@@ -156,8 +157,9 @@ them:
 ```yaml
 values:
   version: {$fromUnit: {unit: service, output: version, attestations: [healthy]}}
-``` The attestation `maxAttestationAge` limit belongs to
-promotion paths.
+```
+
+Promotion paths can limit the age of attestations with `maxAttestationAge`.
 
 ### Observed values
 

@@ -2,6 +2,11 @@
 title: 'Using DeploymentTarget'
 ---
 
+A DeploymentTarget tells Nyl which [Cluster](/nyl/kubernetes-gitops/resource-guides/cluster/)
+to use, what to deploy and where to publish the rendered files. Pass its
+name to [`nyl render --target`](/nyl/kubernetes-rendering/cli-workflows/#choosing-a-cluster).
+[Create your first target](/nyl/kubernetes-gitops/targets-and-clusters/#add-a-target-to-the-starter-project).
+
 See the [DeploymentTarget resource reference](/nyl/reference/resources/k8s.gitops.nyl/v1/deployment-target/) for the API, example, and field definitions.
 
 ## Selection behavior

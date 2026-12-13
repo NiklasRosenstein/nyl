@@ -2,10 +2,58 @@
 title: 'Targets and Cluster Variation'
 ---
 
-A [`Cluster`](/nyl/reference/resources/k8s.nyl/v1/cluster/) models one concrete
-Kubernetes destination and its render-time capabilities. A
-[`DeploymentTarget`](/nyl/reference/resources/k8s.gitops.nyl/v1/deployment-target/) binds that
-Cluster to deployment intent and publication coordinates.
+A [Cluster](/nyl/kubernetes-gitops/resource-guides/cluster/) describes
+where Kubernetes runs and which APIs it supports. A
+[DeploymentTarget](/nyl/kubernetes-gitops/resource-guides/deployment-target/)
+chooses what to deploy there and where to publish the manifests in Git.
+
+For example, `kind-kind` can be the context on your laptop, `local` the
+Cluster in your repository and `dev` the target you pass to
+[`nyl render --target dev`](/nyl/kubernetes-rendering/cli-workflows/#choosing-a-cluster).
+Only the context name comes from your kubeconfig.
+
+## Add a target to the starter project
+
+*Start in the `platform/` directory from
+[Getting started](/nyl/start/getting-started/#quick-start). If you just want
+to [diff or apply a file](/nyl/kubernetes-rendering/cli-workflows/#preview-cluster-changes),
+you can keep using a kube context and skip this setup.*
+
+If you already have `gitops.yaml`, skip to `nyl get targets` below.
+Otherwise, run `git init` if the project isn’t already in a Git worktree. Replace the
+repository URL with the URL where you intend to publish manifests and
+`kind-kind` with your test cluster’s context.
+
+```bash
+nyl init --cluster-name local --target-name dev \
+  --repo-url https://git.example.com/platform/deploy.git \
+  --context kind-kind --capture-cluster
+```
+
+[`nyl init`](/nyl/reference/cli/init/) keeps the existing `nyl.toml` and
+writes `gitops.yaml`. The capture step contacts Kubernetes to record the
+cluster’s version and supported APIs. It doesn’t deploy the application
+or push to Git.
+
+[List the targets](/nyl/reference/cli/project-resources/#inspect-project-resources)
+and use the name from the first column in place of `dev` if it differs.
+
+```bash
+nyl get targets
+nyl render --target dev apps.yaml
+```
+
+Look in `gitops.yaml` for the target’s
+[`spec.clusterRef.name`](/nyl/reference/resources/k8s.gitops.nyl/v1/deployment-target/#specclusterrefname).
+It points to `local`. When the names match, Nyl can omit the reference.
+Review and commit `gitops.yaml` with the project so CI can use the same
+capabilities. See [how to refresh them](#maintaining-cluster-capabilities)
+after a cluster upgrade.
+
+Rendering `apps.yaml` directly doesn’t add it to the published tree.
+For that, put the workload in a [Release](/nyl/kubernetes-gitops/resource-guides/release/)
+under the generated [ApplicationGroup](/nyl/kubernetes-gitops/resource-guides/application-group/)’s
+source directory, usually `applications/`.
 
 ## Operational models
 
@@ -21,7 +69,7 @@ application selections, or publication cadences. A deployment slice for a
 different concrete cluster uses another Cluster and DeploymentTarget. Publication
 prefixes may overlap only when the repository or revision differs.
 
-An ArgoCDInstance models the control plane separately. Several targets can
+An [ArgoCDInstance](/nyl/kubernetes-gitops/resource-guides/argocd-instance/) models the control plane separately. Several targets can
 deploy to separate workload Clusters while their generated catalogs are owned
 by the same Argo CD installation. Explicit instances require explicit
 `DeploymentTarget.spec.reconciler.argocd.instanceRef` bindings.
@@ -150,7 +198,7 @@ CI cluster access.
 
 ## Maintaining cluster capabilities
 
-`nyl get clusters` shows each Cluster's committed Kubernetes version and the
+[`nyl get clusters`](/nyl/reference/cli/project-resources/#inspect-project-resources) shows each Cluster's committed Kubernetes version and the
 kube context `capture` uses:
 
 ```console
@@ -160,15 +208,17 @@ primary  https://primary.example.com:6443  admin@primary  1.32.2   config/cluste
 staging  https://staging.example.com:6443  -              1.31.4   config/clusters/staging.yaml#document-1
 ```
 
-Refresh the committed capabilities from the live cluster, or check them for
-drift:
+Use the Cluster name from the first column. For the starter project,
+replace `primary` with `local`. The first command refreshes the record from
+the live cluster. The second checks it without writing.
 
 ```bash
 nyl capture cluster primary
 nyl capture cluster primary --check
 ```
 
-`capture cluster` refreshes `spec.kubernetes`, sorting and deduplicating API
+[`nyl capture cluster`](/nyl/reference/cli/project-resources/#update-cluster-capabilities)
+refreshes [`spec.kubernetes`](/nyl/reference/resources/k8s.nyl/v1/cluster/#speckubernetes), sorting and deduplicating API
 versions and recording which kinds are cluster-scoped. With CRD capture enabled
 it also vendors the cluster's CustomResourceDefinitions and records only the
 APIs they do not serve; rendering adds the CRD-served API versions back from the

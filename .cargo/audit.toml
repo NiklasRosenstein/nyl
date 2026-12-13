@@ -1,0 +1,6 @@
+[advisories]
+# chrono 0.4.46 is the latest release and RustSec lists no maintained version.
+# Nyl and schemars both use it. Remove this exception when RustSec lists a
+# fixed version, withdraws the advisory, or chrono leaves the dependency tree.
+# https://rustsec.org/advisories/RUSTSEC-2026-0543.html
+ignore = ["RUSTSEC-2026-0543"]

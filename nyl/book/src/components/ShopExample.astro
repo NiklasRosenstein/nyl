@@ -1,0 +1,57 @@
+<figure class="not-content">
+  <div class="flow" aria-hidden="true">
+    <div>web-image<small>OCI image</small></div>
+    <div>database<small>OpenTofu</small></div>
+    <div class="output">image digest</div>
+    <div class="output">database host</div>
+    <div class="destination">kubernetes<small>Kubernetes publication</small></div>
+  </div>
+  <figcaption>
+    The web image and database can be built independently. The Kubernetes
+    publication needs both the image digest and the database host.
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    border-block: 1px solid var(--sl-color-hairline);
+    margin: 1rem 0 1.25rem;
+    padding: 1.5rem 0 1rem;
+  }
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+    font: 600 1rem/1.4 var(--__sl-font-mono);
+  }
+  small, figcaption {
+    display: block;
+    color: var(--sl-color-gray-3);
+    font: 0.875rem/1.5 var(--__sl-font);
+  }
+  .output {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--sl-color-text-accent);
+  }
+  .output::before, .output::after, .destination::before {
+    content: '';
+    display: block;
+    width: 1px;
+    background: currentColor;
+    height: 1rem;
+    margin: 0.25rem auto;
+  }
+  .output::after { margin-bottom: 0; }
+  .destination {
+    grid-column: 1 / -1;
+    width: 50%;
+    justify-self: center;
+    border-top: 1px solid var(--sl-color-text-accent);
+  }
+  .destination::before {
+    background: var(--sl-color-text-accent);
+    margin-top: 0;
+  }
+  figcaption { margin-top: 1rem; }
+</style>

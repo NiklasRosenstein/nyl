@@ -22,7 +22,7 @@ use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 
-use super::spec::{CommandSpec, KIND_COMMAND};
+use super::spec::{CommandHook, CommandSpec, KIND_COMMAND};
 use nyl_core::orchestration::driver::{
     AttestationCheck, AttestationOutcome, Capabilities, Change, DriftDetection, Driver, DriverError, DriverOperation,
     DriverResult, ExecStatus, ExecutionContext, Inspection, KeyInputs, LocalPathField, Outcome, OwnershipScope,
@@ -45,7 +45,7 @@ pub struct CommandDriver;
 
 /// Parse a spec, as rendered or resolved.
 fn parse(spec: &Value) -> Result<CommandSpec, String> {
-    serde_json::from_value::<CommandSpec>(spec.clone()).map_err(|error| error.to_string())
+    serde_json::from_value::<CommandSpec>(CommandDriver.expand_spec(spec)?).map_err(|error| error.to_string())
 }
 
 fn parse_for_driver(spec: &Value) -> DriverResult<CommandSpec> {
@@ -482,6 +482,19 @@ impl Driver for CommandDriver {
         }
     }
 
+    fn expand_spec(&self, spec: &Value) -> Result<Value, String> {
+        let mut expanded = spec.clone();
+        let Some(hooks) = expanded.as_object_mut().and_then(|fields| fields.remove("hooks")) else {
+            return Ok(expanded);
+        };
+        let hooks: Vec<CommandHook> = serde_json::from_value(hooks).map_err(|err| format!("spec.hooks: {err}"))?;
+        CommandHook::check_list(&hooks, |hook| expanded.get(hook.field()).is_some())?;
+        for hook in hooks {
+            expanded[hook.field()] = spec["command"].clone();
+        }
+        Ok(expanded)
+    }
+
     fn spec_schema(&self) -> schemars::Schema {
         schemars::schema_for!(CommandSpec)
     }
@@ -862,6 +875,41 @@ mod tests {
         assert_eq!(rooted_pattern("/", "a/*").as_deref(), Some("/a/*"));
         assert_eq!(rooted_pattern("/nyl", "/x/**").as_deref(), Some("/x/**"));
         assert_eq!(rooted_pattern("/", "../x"), None);
+    }
+
+    #[test]
+    fn shared_hooks_expand_to_the_explicit_spec_before_keying() {
+        use serde_json::json;
+        let driver = CommandDriver;
+        let short = json!({
+            "command": ["python3", "dns.py"], "hooks": ["teardown", "attest", "detectDrift", "fingerprint"],
+            "attestations": [{"name": "ready"}], "values": {"hooks": "untouched"}
+        });
+        let explicit = json!({
+            "command": ["python3", "dns.py"], "teardown": ["python3", "dns.py"],
+            "attest": ["python3", "dns.py"], "detectDrift": ["python3", "dns.py"],
+            "fingerprint": ["python3", "dns.py"], "attestations": [{"name": "ready"}],
+            "values": {"hooks": "untouched"}
+        });
+        assert_eq!(driver.expand_spec(&short).unwrap(), explicit);
+        assert_eq!(driver.expand_spec(&explicit).unwrap(), explicit);
+        driver.validate_spec(&short).unwrap();
+        let caps = driver.capabilities(&short);
+        assert!(caps.teardown && caps.detect_drift && caps.attest);
+        let mixed = json!({"command":["run"], "hooks":["teardown"], "detectDrift":["check"]});
+        assert_eq!(
+            driver.expand_spec(&mixed).unwrap(),
+            json!({"command":["run"], "teardown":["run"], "detectDrift":["check"]})
+        );
+        for invalid in [
+            json!({"command":["run"], "hooks":["plan"]}),
+            json!({"command":["run"], "hooks":[{"teardown":null}]}),
+            json!({"command":["run"], "hooks":["attest"]}),
+            json!({"command":["run"], "hooks":["teardown","teardown"]}),
+            json!({"command":["run"], "hooks":["fingerprint"], "fingerprint":["other"]}),
+        ] {
+            assert!(driver.validate_spec(&invalid).is_err(), "{invalid}");
+        }
     }
 
     #[test]

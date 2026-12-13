@@ -454,6 +454,14 @@ pub fn desire(inputs: &DesireInputs<'_>, new_uid: &mut dyn FnMut() -> Uid) -> De
             ));
             continue;
         };
+        let expanded = match driver.expand_spec(spec) {
+            Ok(spec) => spec,
+            Err(error) => {
+                errors.push(UnitError::Invalid(error).into_finding(name, &rendered.source_path));
+                continue;
+            }
+        };
+        let spec = &expanded;
         if let Err(error) = validate_unit(driver, spec) {
             errors.push(error.into_finding(name, &rendered.source_path));
             continue;

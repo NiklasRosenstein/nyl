@@ -1022,6 +1022,12 @@ pub trait Driver: Send + Sync {
     }
     /// Parse and validate a rendered spec, references still as expressions.
     fn validate_spec(&self, spec: &Value) -> std::result::Result<(), String>;
+
+    /// Expand authoring shorthand before validation and storage. Preserve
+    /// all other fields verbatim so equivalent declarations have one key.
+    fn expand_spec(&self, spec: &Value) -> Result<Value, String> {
+        Ok(spec.clone())
+    }
     /// Provider keys explicitly declared by this spec for driver credentials.
     fn secret_refs(&self, _spec: &Value) -> Result<Vec<String>, String> {
         Ok(Vec::new())
