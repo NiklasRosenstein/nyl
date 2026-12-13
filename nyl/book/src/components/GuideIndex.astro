@@ -1,0 +1,51 @@
+---
+interface Props {
+  items: { title: string; text: string; href: string; status?: string }[];
+  // Titles are resource kinds, set in the mono face.
+  mono?: boolean;
+}
+
+const { items, mono = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<ul class="index not-content">
+  {items.map((item) => (
+    <li>
+      <div>
+        <a class:list={{ mono }} href={base + item.href}>{item.title}</a>
+        {item.status && <small>{item.status}</small>}
+      </div>
+      <span>{item.text}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .index {
+    list-style: none;
+    margin-top: 1rem;
+    padding: 0;
+    font: 0.9375rem/1.55 var(--__sl-font);
+    container-type: inline-size;
+  }
+  li {
+    border-top: 1px solid var(--sl-color-hairline);
+    padding-block: 0.9rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+  a {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: block;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+  }
+  .mono { font-family: var(--__sl-font-mono); }
+  @container (min-width: 34rem) {
+    li { grid-template-columns: 36% 1fr; gap: 1rem; }
+  }
+</style>

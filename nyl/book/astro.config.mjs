@@ -9,7 +9,7 @@ import { layers } from "./src/lib/layers.mjs";
 const basePath = process.env.BASE_PATH ?? "/nyl";
 const authoredDocsBase = "/nyl";
 
-// A layer's tab label and status badge come from the one list of layers.
+// A layer's section label and status badge come from the one list of layers.
 const layer = (id) => layers.find((candidate) => candidate.id === id);
 const layerLabel = (id) => layer(id).name;
 const layerBadge = (id) => {
@@ -51,22 +51,11 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Nyl",
-      description: "Nyl turns configuration in Git into deployed systems.",
-      head: [
-        { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" } },
-        { tag: "link", attrs: { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" } },
-        {
-          tag: "link",
-          attrs: {
-            rel: "stylesheet",
-            href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
-          },
-        },
-      ],
+      description: "Nyl is a Git-driven infrastructure orchestrator.",
       logo: { src: "./src/assets/logo.svg" },
       expressiveCode: {
         plugins: [consoleOutput()],
-        styleOverrides: { borderRadius: "0.625rem", borderColor: "var(--sl-color-gray-5)" },
+        styleOverrides: { borderRadius: "0.125rem", borderColor: "var(--sl-color-gray-5)" },
       },
       social: [
         {
@@ -77,7 +66,6 @@ export default defineConfig({
       ],
       customCss: ["./src/styles/custom.css"],
       components: {
-        Header: "./src/components/Header.astro",
         PageTitle: "./src/components/PageTitle.astro",
         Sidebar: "./src/components/Sidebar.astro",
       },
@@ -87,14 +75,12 @@ export default defineConfig({
             id: "start",
             label: "Get started",
             link: "/start/getting-started/",
-            icon: "rocket",
-            items: ["index", "start/introduction", "start/getting-started"],
+            items: ["index", "start/getting-started", "start/introduction", "start/core-concepts", "start/design-principles"],
           },
           {
             id: "kubernetes-rendering",
             label: layerLabel("kubernetes-rendering"),
             link: "/kubernetes-rendering/",
-            icon: "puzzle",
             items: [
               "kubernetes-rendering",
               "kubernetes-rendering/pipeline",
@@ -133,7 +119,6 @@ export default defineConfig({
             id: "kubernetes-gitops",
             label: layerLabel("kubernetes-gitops"),
             link: "/kubernetes-gitops/",
-            icon: "code-branch",
             items: [
               "kubernetes-gitops",
               "kubernetes-gitops/rendered-manifest-pattern",
@@ -172,7 +157,6 @@ export default defineConfig({
             id: "orchestration",
             label: layerLabel("orchestration"),
             link: "/orchestration/",
-            icon: "setting",
             badge: layerBadge("orchestration"),
             items: [
               "orchestration",
@@ -190,7 +174,6 @@ export default defineConfig({
             id: "domain-modeling",
             label: layerLabel("domain-modeling"),
             link: "/domain-modeling/",
-            icon: "list-format",
             badge: layerBadge("domain-modeling"),
             items: ["domain-modeling", "domain-modeling/example", "domain-modeling/roadmap"],
           },
@@ -198,7 +181,6 @@ export default defineConfig({
             id: "reference",
             label: "Reference",
             link: "/reference/cli/",
-            icon: "open-book",
             items: [
               {
                 label: "CLI",

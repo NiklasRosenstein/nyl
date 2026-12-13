@@ -2,45 +2,55 @@
 title: 'Rendered Manifest Pattern'
 ---
 
-The rendered manifest pattern is the recommended Nyl deployment model. Nyl
-compiles trusted source configuration into ordinary Kubernetes YAML in a
-deployment Git revision. Argo CD reads plain recursive directories and does not
-run Nyl in the reconciliation path.
+A pull request changes one line in a Helm values file. Will it update a
+single Deployment, or will it also replace a Service? You can answer that
+during review by [comparing the rendered YAML](/nyl/kubernetes-gitops/workflow/diff/).
+
+In the rendered manifest pattern, CI runs Nyl and commits the manifests to a
+deployment branch. Argo CD or Flux reads the files directly. You can inspect
+the branch to see what the controller was asked to deploy. To find out what
+actually reached the cluster, check the controller’s sync status.
+
+The trade-off is an extra publication step and a second Git history to
+maintain. For a test cluster you manage yourself,
+[applying the manifests directly](/nyl/kubernetes-rendering/cli-workflows/)
+may be simpler.
 
 ## How the model fits together
 
-Kubernetes-shaped configuration resources describe the deployment:
+Nyl reads these resources from your repository. They stay in Git.
 
-1. A [`GitRepository`](/nyl/reference/resources/gitops.nyl/v1/git-repository/) names
-   credential-free read and write coordinates.
-2. A [`Cluster`](/nyl/reference/resources/k8s.nyl/v1/cluster/) records one concrete
-   destination and the Kubernetes capabilities used for offline rendering.
-3. A [`DeploymentTarget`](/nyl/reference/resources/k8s.gitops.nyl/v1/deployment-target/) binds that
-   Cluster to deployment values and a publication repository, revision, and
-   path prefix.
-4. An optional [`ArgoCDInstance`](/nyl/reference/resources/k8s.gitops.nyl/v1/argocd-instance/)
-   separates the Argo CD control plane from workload destinations and owns
-   parent-catalog defaults.
-5. An [`ApplicationGroup`](/nyl/reference/resources/k8s.gitops.nyl/v1/application-group/)
-   declares source releases and generated Application and Namespace policy. It
-   owns an implied least-privilege AppProject unless it shapes one with
-   `projectTemplate` or shares one through an AppProjectDefinition.
+1. A [GitRepository](/nyl/kubernetes-gitops/resource-guides/git-repository/)
+   names the repository where Nyl publishes the manifests.
+2. A [Cluster](/nyl/kubernetes-gitops/resource-guides/cluster/) records the
+   Kubernetes destination and the APIs available to the renderer.
+3. A [DeploymentTarget](/nyl/kubernetes-gitops/resource-guides/deployment-target/)
+   links the Cluster to deployment values, a Git revision and a directory.
+4. An [ApplicationGroup](/nyl/kubernetes-gitops/resource-guides/application-group/)
+   tells Nyl where to find [Releases](/nyl/start/core-concepts/#release)
+   and how to group them into Argo CD Applications.
+5. An optional [ArgoCDInstance](/nyl/kubernetes-gitops/resource-guides/argocd-instance/)
+   describes where Argo CD runs when it manages other clusters.
 
-These resources are compiler inputs. They are not installed in Kubernetes.
-`nyl render-tree` produces workload manifests, managed Namespaces, Argo CD
-AppProjects and Applications, and an ownership index. `nyl publish-tree` can
-commit that tree to the target revision.
+[`nyl render-tree`](/nyl/reference/cli/render-tree/) writes the manifests,
+managed Namespaces and an ownership index. For Argo CD it also generates
+Applications and AppProjects. [`nyl publish-tree`](/nyl/reference/cli/publish-tree/)
+commits the result to the target’s deployment branch.
 
 ## Quick start
 
-Initialize a Git repository with one cluster, deployment target, AppProject, and
-ApplicationGroup:
+*If you already have `platform/` from Getting started,
+[add a target to that project](/nyl/kubernetes-gitops/targets-and-clusters/#add-a-target-to-the-starter-project)
+and use `dev` in place of `production` below.*
+
+For a new project, substitute your Git URL and kube context. The last command
+connects to your cluster to [record its capabilities](/nyl/kubernetes-gitops/targets-and-clusters/#maintaining-cluster-capabilities).
 
 ```bash
 mkdir platform && cd platform
 git init
 git remote add origin https://git.example.com/platform/deploy.git
-nyl init --cluster-name production --context admin@production
+nyl init --cluster-name production --context admin@production --capture-cluster
 ```
 
 The wizard detects the Git remote and current kube context, writes a compact
@@ -48,21 +58,19 @@ The wizard detects the Git remote and current kube context, writes a compact
 `applications/` source directory. See [`nyl init`](/nyl/reference/cli/init/)
 for fully non-interactive flags and stdout mode.
 
-Then list the targets, and validate and render one:
-
-```console
-$ nyl get targets
-NAME        CLUSTER  PUBLICATION      PATH-PREFIX  FILE
-production  primary  platform@deploy  production   config/targets/production.yaml#document-1
-staging     staging  platform@deploy  staging      config/targets/staging.yaml#document-1
-```
+[List the targets](/nyl/reference/cli/project-resources/#inspect-project-resources),
+then validate the project and check the render without writing files.
 
 ```bash
+nyl get targets
 nyl validate
-nyl render-tree --target production --output-dir deploy-worktree
+nyl render-tree --target production --output-dir deploy-worktree --check
 ```
 
-Seed the generated `<target>-catalog` Application once after the first publish.
+A new project has no workloads yet. [Create a Release](/nyl/reference/cli/create/#create-releases)
+and add its manifests before you [publish](/nyl/kubernetes-gitops/workflow/publish/).
+
+For Argo CD, seed the generated `<target>-catalog` Application once after the first publish.
 It then recursively manages the generated catalog, including itself. Generated
 Applications use ordinary Git directory sources with recursive discovery.
 

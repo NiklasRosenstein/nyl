@@ -2,7 +2,7 @@
 title: 'render'
 ---
 
-Render Kubernetes manifests from nyl components and templates.
+Render Kubernetes manifests from Nyl components and templates.
 
 ## Synopsis
 
@@ -13,10 +13,12 @@ nyl render [OPTIONS] <FILE>
 ## Description
 
 The `render` command generates Kubernetes manifests and writes final YAML to stdout.
-It connects to Kubernetes only with `--context` in a project without GitOps
-configuration, to read the cluster's version and APIs
-([Without GitOps configuration](/nyl/kubernetes-rendering/pipeline/#without-gitops-configuration)).
-With `--target`, a Release renders as
+[Without deployment targets](/nyl/kubernetes-rendering/pipeline/#without-gitops-configuration),
+`--context` reads the live cluster’s version and APIs. With a
+[deployment target](/nyl/kubernetes-gitops/targets-and-clusters/), Nyl uses
+the recorded capabilities. A chart with lookup enabled can still contact
+the cluster if you opt into [live lookups](/nyl/kubernetes-rendering/pipeline/#helm-lookup).
+With `--target`, a [Release](/nyl/kubernetes-gitops/resource-guides/release/) renders as
 `render-tree` publishes it for its Argo CD Application, including managed
 Namespaces; resources without a namespace keep none. See
 [Rendering Pipeline](/nyl/kubernetes-rendering/pipeline/#the-releases-application) for the
@@ -119,12 +121,15 @@ nyl render --only-kind Deployment,Service manifest.yaml
 
 ### Capabilities and Cached Sources
 
+See [Choosing a cluster](/nyl/kubernetes-rendering/cli-workflows/#choosing-a-cluster)
+for when to use a kube context or a deployment target.
+
 ```bash
 # Targetless render of Helm charts with explicit Kubernetes capabilities
-nyl render --kube-version 1.30 --kube-api-versions v1,apps/v1 manifest.yaml
+nyl render --kube-version 1.31.0 --kube-api-versions v1,apps/v1 apps.yaml
 
 # Render with a live cluster's capabilities, without GitOps configuration
-nyl render --context kind-kind manifest.yaml
+nyl render --context kind-kind apps.yaml
 
 # Use the Cluster's committed capabilities and only cached Git refs
 nyl render --target production --offline manifest.yaml

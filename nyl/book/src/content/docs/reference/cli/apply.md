@@ -29,7 +29,7 @@ for the behavior `render`, `diff`, and `apply` share.
 - `--only-source-kind <KIND>` - Filter top-level resources by kind (e.g., `ConfigMap`, `Deployment`) or by apiVersion/kind (e.g., `apps/v1/Deployment`) before expansion. A render with this option fails with `NYL-KUBERNETES-CHECKSUM-PARTIAL` when a remaining Pod template sets [`k8s.nyl/checksum`](/nyl/kubernetes-rendering/pod-template-checksums/#where-it-runs), because a digest of part of the Release would differ from the one other commands write.
 - `--only-kind <KIND,...>` - Filter final rendered manifests to only include specific kinds (post-render).
 - `--exclude-kind <KIND,...>` - Filter final rendered manifests to exclude specific kinds (post-render, mutually exclusive with `--only-kind`).
-- `--target <TARGET>` - DeploymentTarget whose Cluster supplies values, capabilities, destination identity, and the default kube context. Optional when exactly one target is configured; required when several are available. A project without DeploymentTargets uses `--context` instead.
+- `--target <TARGET>` - [DeploymentTarget](/nyl/kubernetes-gitops/targets-and-clusters/) whose [Cluster](/nyl/kubernetes-gitops/resource-guides/cluster/#live-context-resolution) supplies values, capabilities, destination identity, and the default kube context. Optional when exactly one target is configured; required when several are available. A project without DeploymentTargets uses `--context` instead.
 - `--release-only` - Settle the Release alone instead of taking it from the compiled target; see [`render`](/nyl/reference/cli/render/#common-options).
 - `--allow-secret-inputs` - Let the project secrets provider and `NYL_*` environment variables affect the applied manifests.
 - `--max-depth <MAX_DEPTH>` - Maximum evaluation depth for recursive resource expansion (default: 10)
@@ -40,7 +40,7 @@ and the cache options work as for [`render`](/nyl/reference/cli/render/#common-o
 
 ### Release Options
 
-- `--name <NAME>` - Release name (required if no Release in file)
+- `--name <NAME>` - Release name (required if no [Release](/nyl/start/core-concepts/#release) in file)
 - `--namespace <NAMESPACE>` - Release namespace, and the namespace of resources that set none (required if no Release in file)
 - `--take-over` - Apply a release an environment owns anyway, recording no owner on the new revision. Without it, `nyl apply` refuses a release owned by a unit of a [direct target](/nyl/kubernetes-gitops/workflow/direct-reconciler/) (`NYL-RELEASE-OWNED-BY-UNIT`); the owner's next reconcile adopts the release again and reverts the change.
 - `--confirm-prune` - Also prune resources whose Argo CD sync option is `Prune=confirm`, such as managed Namespaces
@@ -317,6 +317,13 @@ set `metadata.namespace` on it.
 
 ## Examples
 
+The target examples assume your project declares the named
+[deployment target](/nyl/kubernetes-gitops/targets-and-clusters/) and
+`manifest.yaml` includes a [Release](/nyl/kubernetes-gitops/resource-guides/release/)
+unless you supply the release name and namespace yourself. For the
+`apps.yaml` example from Getting started, see
+[Working directly with a cluster](/nyl/kubernetes-rendering/cli-workflows/#preview-cluster-changes).
+
 ### Basic Apply
 
 ```bash
@@ -336,14 +343,14 @@ nyl apply --target production --only-kind Deployment manifest.yaml
 ### Release Management
 
 ```bash
-# Apply with explicit release name (overrides Release if present)
+# Supply the release name and namespace for a file without a Release
 nyl apply --target production --name my-release --namespace default manifest.yaml
 
 # Use different Kubernetes context
 nyl apply --target production --context admin@production manifest.yaml
 
 # Apply to a kube context in a project without GitOps configuration
-nyl apply --context kind-kind manifest.yaml
+nyl apply --context kind-kind --name web --namespace default apps.yaml
 
 # Keep only the ten most recent release revisions
 nyl apply --target production --history-limit 10 manifest.yaml

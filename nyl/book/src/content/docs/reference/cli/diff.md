@@ -35,7 +35,7 @@ resource takes is decided as `apply` decides it
 - `--only-source-kind <KIND>` - Filter top-level resources by kind (e.g., `ConfigMap`, `Deployment`) or by apiVersion/kind (e.g., `apps/v1/Deployment`) before expansion. A render with this option fails with `NYL-KUBERNETES-CHECKSUM-PARTIAL` when a remaining Pod template sets [`k8s.nyl/checksum`](/nyl/kubernetes-rendering/pod-template-checksums/#where-it-runs), because a digest of part of the Release would differ from the one other commands write.
 - `--only-kind <KIND,...>` - Filter final rendered manifests to only include specific kinds (post-render).
 - `--exclude-kind <KIND,...>` - Filter final rendered manifests to exclude specific kinds (post-render, mutually exclusive with `--only-kind`).
-- `--target <TARGET>` - DeploymentTarget whose Cluster supplies values, capabilities, destination identity, and the default kube context. Optional when exactly one target is configured; required when several are available. A project without DeploymentTargets uses `--context` instead.
+- `--target <TARGET>` - [DeploymentTarget](/nyl/kubernetes-gitops/targets-and-clusters/) whose [Cluster](/nyl/kubernetes-gitops/resource-guides/cluster/#live-context-resolution) supplies values, capabilities, destination identity, and the default kube context. Optional when exactly one target is configured; required when several are available. A project without DeploymentTargets uses `--context` instead.
 - `--max-depth <MAX_DEPTH>` - Maximum evaluation depth for recursive resource expansion (default: 10)
 - `--track-parent` - Track parent resource information in annotations
 - `--release-only` and `--allow-secret-inputs` - As for [`apply`](/nyl/reference/cli/apply/#common-options).
@@ -43,7 +43,7 @@ resource takes is decided as `apply` decides it
 
 ### Release Options
 
-- `--name <NAME>` - Release name (required if no Release in file)
+- `--name <NAME>` - Release name (required if no [Release](/nyl/start/core-concepts/#release) in file)
 - `--namespace <NAMESPACE>` - Release namespace, and the namespace of resources that set none (required if no Release in file)
 
 ### Cluster Options
@@ -61,6 +61,13 @@ resource takes is decided as `apply` decides it
 
 ## Examples
 
+The target examples assume your project declares the named
+[deployment target](/nyl/kubernetes-gitops/targets-and-clusters/) and
+`manifest.yaml` includes a [Release](/nyl/kubernetes-gitops/resource-guides/release/)
+unless you supply the release name and namespace yourself. For the
+`apps.yaml` example from Getting started, see
+[Working directly with a cluster](/nyl/kubernetes-rendering/cli-workflows/#preview-cluster-changes).
+
 ### Basic Diff
 
 ```bash
@@ -77,7 +84,7 @@ nyl diff --target production --only-source-kind ConfigMap manifest.yaml
 nyl diff --target production --only-kind Deployment manifest.yaml
 
 # Diff against a kube context in a project without GitOps configuration
-nyl diff --context kind-kind manifest.yaml
+nyl diff --context kind-kind --name web --namespace default apps.yaml
 ```
 
 ### Summary Mode

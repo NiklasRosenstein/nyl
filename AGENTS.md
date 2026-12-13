@@ -639,7 +639,7 @@ workflow takes. A pull request whose behavior the docs no longer describe is
 not done. Describe what Nyl does today; mark work in progress as such, as the
 Orchestration section does.
 
-The site is split into header sections, each with its own sidebar
+The site is split into sections, each with its own sidebar
 (`nyl/book/astro.config.mjs`). Put content where readers look for it:
 
 | Content | Location under `nyl/book/src/content/docs/` |
@@ -653,9 +653,16 @@ The site is split into header sections, each with its own sidebar
 | `nyl.toml` and editor schemas | `reference/` |
 | Usage guide for a resource | the owning section's `resource-guides/` |
 
-Explain a concept once, in its guide, and link to it; command pages document
-usage, options, and exit codes. Commands that share options document them on
-one page and link to it from the others.
+Write guides for readers arriving from search or another section. State any
+prerequisites in a short introductory sentence and link to the setup. Carry
+the same filenames and resource names through connected examples. Explain
+unfamiliar terms briefly on first use, linking concepts to their guide or
+`start/core-concepts`, resources to usage guides, commands to the CLI reference
+and individual fields to schema anchors. Link unfamiliar flags to the section
+that explains the choice. Keep the full explanation in one place.
+
+Command pages document usage, options, and exit codes. Commands that share
+options document them on one page and link to it from the others.
 
 Mechanics that are easy to miss:
 
@@ -670,8 +677,8 @@ Mechanics that are easy to miss:
   or is referenced by other resources there. A changed reference field updates
   that diagram.
 - The four layers (Kubernetes Rendering, Kubernetes GitOps, Orchestration, Domain
-  modeling) are listed once, in `src/lib/layers.mjs`. The header tabs, the
-  sidebar's layer rail, and the landing page read that list, so renaming or
+  modeling) are listed once, in `src/lib/layers.mjs`. The sidebar topics and
+  the landing page read that list, so renaming or
   reordering a layer updates it, `astro.config.mjs`, and the landing page's copy
   (`src/components/Landing.astro`) together.
 - Regenerate schemas after changing a resource's Rust doc comments or fields.

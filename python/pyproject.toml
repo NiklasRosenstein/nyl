@@ -43,7 +43,13 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["src/nyl", "scripts/version.py"]
+files = [
+  "src/nyl",
+  "scripts/version.py",
+  "tests/command_fixture.py",
+  "tests/test_command_conformance.py",
+  "tests/test_command_integration.py",
+]
 
 [tool.pytest.ini_options]
 addopts = "-n auto --maxprocesses=4"

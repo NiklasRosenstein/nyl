@@ -35,6 +35,7 @@ spec:
 | Field | Meaning |
 | --- | --- |
 | `command` | The argument vector of the reconcile step. Required. |
+| `hooks` | Optional list of operations that reuse `command`. See [one program for several hooks](#one-program-for-several-hooks). |
 | `detectDrift` | The argument vector [`nyl detect-drift`](/nyl/reference/cli/detect-drift/) runs to report drift: exit 0 for clean, 2 for drift, anything else for an unknown result. |
 | `attest` | The argument vector [`nyl attest`](/nyl/reference/cli/detect-drift/#nyl-attest) runs; it writes the results of the unit's own `attestations` to `NYL_ATTESTATIONS`. It needs an attestation declared without `from: external`. |
 | `teardown` | An argument vector that removes the command's effects. Without it the unit cannot tear down and defaults to `deletionPolicy: Retain`. |
@@ -59,6 +60,41 @@ the worktree or traverses a symbolic link.
 
 Every step runs in a fresh, detached checkout of the source commit, so
 uncommitted changes in the worktree you run Nyl from never reach it.
+
+## One program for several hooks
+
+A script in any language can read `NYL_OPERATION` to choose its action.
+For example, this unit invokes `python3 scripts/record.py` for reconciliation,
+drift detection, attestation and teardown. It uses a separate fingerprint
+command.
+
+```yaml
+apiVersion: units.gitops.nyl/v1
+kind: Command
+metadata: {name: dns}
+spec:
+  files: ["scripts/record.py"]
+  command: [python3, scripts/record.py]
+  hooks: [detectDrift, attest, teardown]
+  fingerprint: [python3, --version]
+  values: {name: api.example.com, address: "192.0.2.1"}
+  outputs: {recordId: {type: string}}
+  attestations: [{name: resolvable}]
+```
+
+List any of `detectDrift`, `attest`, `teardown` and `fingerprint` once.
+Each uses exactly the arguments of `command`. A hook cannot also have an
+explicit argument vector. Switching between equivalent spellings preserves
+the execution key. **Listing `teardown` defaults the deletion policy to
+`Teardown`**, just like an explicit teardown step. Nyl only runs declared
+steps, even if the script implements more.
+
+The [Python SDK](https://github.com/NiklasRosenstein/nyl/tree/develop/python#command-hooks)
+dispatches each invocation to a decorated handler. Install the package and
+the script's dependencies in the interpreter available on the runner's
+`PATH`. Each hook starts a new process. Drift checks receive desired values
+alone, so use a stable lookup key such as the record name. Teardown also
+receives the last receipt's outputs.
 
 ## Process environment
 

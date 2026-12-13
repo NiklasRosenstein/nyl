@@ -2,13 +2,18 @@
 title: 'Render and Validate'
 ---
 
-Render a [`DeploymentTarget`](/nyl/reference/resources/k8s.gitops.nyl/v1/deployment-target/)
+Render a [deployment target](/nyl/kubernetes-gitops/targets-and-clusters/)
 into a checkout of its publication repository to inspect the
 [rendered layout](/nyl/kubernetes-gitops/rendered-layout/) before publishing it.
 
 ## Validate and render
 
-List the targets and where each one publishes:
+*You’ll need a [project with a target](/nyl/kubernetes-gitops/rendered-manifest-pattern/#quick-start)
+and a checkout of the publication repository. To check a render without
+a checkout, use [`nyl render-tree --output-dir deploy-worktree --check`](/nyl/reference/cli/render-tree/).*
+
+[List the targets](/nyl/reference/cli/project-resources/#inspect-project-resources)
+and where each one publishes.
 
 ```console
 $ nyl get targets
@@ -26,7 +31,7 @@ nyl render-tree --target production --output-dir deploy-worktree
 ```
 
 `--output-dir` names the checked-out destination repository root; Nyl appends
-the target's `pathPrefix`. Use `nyl render-tree --check` to render and validate
+the target's `pathPrefix`. Use `nyl render-tree --output-dir deploy-worktree --check` to render and validate
 without writing.
 
 Validation failures return a nonzero exit status and leave the current rendered

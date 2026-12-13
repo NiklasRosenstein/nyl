@@ -2,8 +2,9 @@
 title: 'Environments and state'
 ---
 
-An [Environment](/nyl/reference/resources/gitops.nyl/v1/environment/) is one
-place orchestration reconciles units into. Its state lives in Git: a desired
+An [Environment](/nyl/reference/resources/gitops.nyl/v1/environment/) selects
+the [units](/nyl/orchestration/runs/#units) to run together. Its
+[state](/nyl/start/core-concepts/#state) lives in Git on a desired
 ref and an observed ref, by default the branches `nyl/<environment>/desired`
 and `nyl/<environment>/observed`. Each operation writes at most one commit per
 state ref, so the history of those branches is the reviewable record of what

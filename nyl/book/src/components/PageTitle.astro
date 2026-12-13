@@ -1,44 +1,23 @@
 ---
-// The page title with a breadcrumb above it: the section and the page, and a
-// layer's status when it is in development or planned. A section's landing
-// page shows the section once.
 import { layerOf } from '../lib/layers.mjs';
 
-const { title } = Astro.locals.starlightRoute.entry.data;
-const topic = Astro.locals.starlightSidebarTopics.topics.find((candidate) => candidate.isCurrent);
+const { entry } = Astro.locals.starlightRoute;
 const layer = layerOf(Astro.url.pathname);
-const isLanding = topic ? Astro.url.pathname.replace(/\/$/, '').endsWith(topic.link.replace(/\/$/, '')) : false;
 ---
 
-{
-  topic && (
-    <div class="crumbs">
-      <span class={isLanding ? 'current' : undefined}>{topic.label}</span>
-      {!isLanding && (
-        <>
-          <span class="sep" aria-hidden="true">
-            /
-          </span>
-          <span class="current">{title}</span>
-        </>
-      )}
-      {layer?.status && (
-        <span class="pill" data-tone={layer.tone}>
-          {layer.status}
-        </span>
-      )}
-    </div>
-  )
-}
-<h1 id="_top">{title}</h1>
+{layer && layer.name !== entry.data.title && <p class="section">{layer.name}{layer.status && ` · ${layer.status}`}</p>}
+<h1 id="_top">{entry.data.title}</h1>
 
 <style>
+  .section {
+    margin-bottom: 0.5rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
   h1 {
-    margin-top: 1rem;
-    font-size: var(--sl-text-h1);
-    line-height: var(--sl-line-height-headings);
-    font-weight: 600;
+    font: 400 clamp(2.25rem, 4vw, 3.25rem)/1.1 var(--nyl-serif);
+    letter-spacing: -0.03em;
     color: var(--sl-color-white);
-    letter-spacing: -0.028em;
+    overflow-wrap: anywhere;
   }
 </style>

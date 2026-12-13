@@ -3,10 +3,10 @@ title: 'Project Structure and Discovery'
 ---
 
 Kubernetes GitOps resources are discovered project-wide: in the directory
-containing `nyl.toml` and beneath it. Tracked files and non-ignored untracked
+containing [`nyl.toml`](/nyl/reference/configuration/) and beneath it. Tracked files and non-ignored untracked
 YAML files are eligible, so directory names are conventions rather than
-mandatory lookup paths. Release files may live anywhere in the Git worktree
-that an ApplicationGroup source names.
+mandatory lookup paths. [Release files](/nyl/kubernetes-gitops/resource-guides/release/) may live anywhere in the Git worktree
+that an [ApplicationGroup](/nyl/kubernetes-gitops/resource-guides/application-group/) source names.
 
 ## Recommended layout
 
@@ -19,7 +19,7 @@ applications/
 components/
 ```
 
-Create it with `nyl init`. GitOps resource discovery is independent of
+Create it with [`nyl init`](/nyl/reference/cli/init/). GitOps resource discovery is independent of
 the file name and directory layout, so the configuration can be split as it
 grows. A conventional split layout is:
 
