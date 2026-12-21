@@ -7163,12 +7163,16 @@ spec:
     assert!(String::from_utf8_lossy(project).contains("Widget"));
 }
 
-#[test]
-fn partial_publication_rejects_shared_carried_state_updates_until_consumers_are_selected() {
-    let (fixture, destination, _, _) = publication_fixture();
-    let source = "          path: state/images.json\n          pointer: /api\n          carryFileFromWorktree: build/images.json\n";
-    with_publication_binding(&fixture, source);
-    let api = fs::read_to_string(fixture.path().join("applications/workloads/api.yaml")).unwrap();
+fn bind_carried_images(fixture: &TempDir, worker_file: &str) {
+    let binding = |file: &str| {
+        format!("          path: state/{file}.json\n          pointer: /api\n          carryFileFromWorktree: build/{file}.json\n")
+    };
+    with_publication_binding(fixture, &binding("images"));
+    let api_path = fixture.path().join("applications/workloads/api.yaml");
+    let api = fs::read_to_string(&api_path)
+        .unwrap()
+        .replace("image: {type: string}", "image: {type: string, default: initial}");
+    fs::write(api_path, &api).unwrap();
     fs::write(
         fixture.path().join("applications/workloads/worker.yaml"),
         api.replace("name: api", "name: worker")
@@ -7179,15 +7183,83 @@ fn partial_publication_rejects_shared_carried_state_updates_until_consumers_are_
     fs::write(
         &target,
         format!(
-            "{}    workloads/worker:\n      image:\n        $fromPublication:\n{source}",
-            fs::read_to_string(&target).unwrap()
+            "{}    workloads/worker:\n      image:\n        $fromPublication:\n{}",
+            fs::read_to_string(&target).unwrap(),
+            binding(worker_file)
         ),
     )
     .unwrap();
-    commit_all(&Repository::open(fixture.path()).unwrap(), "Share carried state");
+    fs::write(fixture.path().join(".gitignore"), ".nyl/\nbuild/\n").unwrap();
+    commit_all(&Repository::open(fixture.path()).unwrap(), "Bind carried images");
     fs::create_dir_all(fixture.path().join("build")).unwrap();
+}
+
+#[test]
+fn partial_publication_retains_a_default_without_creating_carried_state() {
+    let (fixture, destination, _, _) = publication_fixture();
+    bind_carried_images(&fixture, "worker");
+    scoped_publish(&fixture, &["--require-clean"]).success();
+    let before = publication_files(&destination);
+
+    let carried = r#"{"api":"updated"}"#;
+    fs::write(fixture.path().join("build/images.json"), carried).unwrap();
+    scoped_publish(&fixture, &["--release", "workloads/api", "--require-clean"]).success();
+
+    let after = publication_files(&destination);
+    assert!(published_api_manifests(&destination).contains("image: updated"));
+    assert_eq!(
+        after[&PathBuf::from("production/state/images.json")],
+        carried.as_bytes()
+    );
+    assert!(!after.contains_key(&PathBuf::from("production/state/worker.json")));
+    let index = PathBuf::from("production/_nyl/index.json");
+    let old: serde_json::Value = serde_json::from_slice(&before[&index]).unwrap();
+    let new: serde_json::Value = serde_json::from_slice(&after[&index]).unwrap();
+    let worker = &old["compilation"]["releases"]["workloads/worker"];
+    assert_eq!(&new["compilation"]["releases"]["workloads/worker"], worker);
+    for file in worker["files"].as_array().unwrap() {
+        let path = PathBuf::from("production").join(file.as_str().unwrap());
+        assert_eq!(after[&path], before[&path]);
+    }
+}
+
+#[test]
+fn partial_publication_requires_verified_state_for_a_retained_input() {
+    let (fixture, destination, seed, _) = publication_fixture();
+    bind_carried_images(&fixture, "worker");
+    let path = "production/state/worker.json";
+    push_publication_state(&seed, path, r#"{"api":"published"}"#);
+    publish_production(&fixture).success();
+    let publish_api = || scoped_publish(&fixture, &["--release", "workloads/api"]);
+
+    push_publication_state(&seed, path, r#"{"api":"tampered"}"#);
+    publish_api()
+        .failure()
+        .stderr(predicate::str::contains("modified outside Nyl"));
+    push_publication_change(&seed, path, None);
+    publish_api().failure().stderr(predicate::str::contains("is missing"));
+
+    // Even without the ownership entry, the worker's input evidence records the read.
+    let index_path = "production/_nyl/index.json";
+    let mut index: serde_json::Value =
+        serde_json::from_slice(&publication_files(&destination)[&PathBuf::from(index_path)]).unwrap();
+    index["files"].as_object_mut().unwrap().remove("state/worker.json");
+    push_publication_state(&seed, index_path, &index.to_string());
+    publish_api()
+        .failure()
+        .stderr(predicate::str::contains("state/worker.json"));
+}
+
+#[test]
+fn partial_publication_rejects_shared_carried_state_updates_until_consumers_are_selected() {
+    let (fixture, destination, _, _) = publication_fixture();
+    bind_carried_images(&fixture, "images");
     let carried = fixture.path().join("build/images.json");
+    publish_production(&fixture).success();
     fs::write(&carried, r#"{"api":"old"}"#).unwrap();
+    scoped_publish(&fixture, &["--release", "workloads/api"])
+        .failure()
+        .stderr(predicate::str::contains("retained Release workloads/worker"));
     publish_production(&fixture).success();
     let before = publication_files(&destination);
     fs::write(&carried, r#"{"api":"new"}"#).unwrap();

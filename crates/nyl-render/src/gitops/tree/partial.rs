@@ -3,7 +3,7 @@
 //! Contract: `design/partial-publication.md`. Selection controls replacement,
 //! while the complete candidate remains the input of target-wide checks.
 use super::*;
-use crate::gitops::inputs::{GitBlobSource, PublicationBase};
+use crate::gitops::inputs::{GitBlobSource, PublicationBase, INDEX_CARRIED_PREFIX, INDEX_PUBLICATION_PREFIX};
 use crate::gitops::reconcile::{parse_index, RenderIndex, DEFAULT_INDEX_PATH};
 
 /// Version of the compilation metadata carried in compiled ownership indexes.
@@ -287,6 +287,28 @@ impl Baseline {
             workloads.push(workload);
         }
         Ok(workloads)
+    }
+
+    /// A binding can exist before its first carry. Only leave the path absent
+    /// if the verified index neither owns it nor records a read by this Release.
+    pub(super) fn retained_carried_state(&self, key: &str, path: &str) -> Result<Option<Vec<u8>>> {
+        if let Some(bytes) = self.files.get(Path::new(path)) {
+            return Ok(Some(bytes.clone()));
+        }
+        let release = self
+            .snapshot
+            .releases
+            .get(key)
+            .ok_or_else(|| full_publish(format!("missing Release metadata for {key}")))?;
+        if [INDEX_CARRIED_PREFIX, INDEX_PUBLICATION_PREFIX]
+            .iter()
+            .any(|prefix| release.inputs.contains_key(&format!("{prefix}{path}")))
+        {
+            return Err(full_publish(format!(
+                "carried state {path:?} is missing for retained Release {key}"
+            )));
+        }
+        Ok(None)
     }
 
     /// Index evidence of retained Releases: their original input, Git,

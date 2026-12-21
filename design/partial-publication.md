@@ -27,8 +27,10 @@ control-resource validity remain project-wide requirements.
 Retained workload files and Applications keep their bytes. A required ownership
 transfer that would change a retained workload fails with the Release to add to
 the selection. Generated shared artifacts may change from the candidate's full
-usage, and the typed compilation report lists those changes. Carried state that
-would change for a retained consumer is rejected. Selected and retained state
+usage, and the typed compilation report lists those changes. A retained carry
+binding keeps the verified file or, if the index neither owns the path nor
+records a read by that Release, keeps it absent. Creating or changing carried
+state for a retained consumer is rejected. Selected and retained state
 paths are checked together against every candidate Release directory and
 rendered file, so state cannot enter an Argo CD source or overwrite a manifest.
 The same pinned baseline is

@@ -1340,10 +1340,9 @@ async fn compile_target_tree_recording(
                     }
                 }
                 if source.carry_file_from_worktree.is_some() {
-                    let bytes = base.files.get(&path).ok_or_else(|| {
-                        NylError::config("Retained carried state is missing; publish the full target")
-                    })?;
-                    state_files.insert(path, bytes.clone());
+                    if let Some(bytes) = base.retained_carried_state(key, &source.path)? {
+                        state_files.insert(path, bytes);
+                    }
                 } else {
                     committed_state_paths.insert(path);
                 }
