@@ -1,4 +1,10 @@
 [[entries]]
+id = "6361926c-2803-4f88-8ae0-73629ba7326f"
+type = "fix"
+description = "`nyl publish-tree` can update selected Releases when a retained Release used its default and has no published carry file (#325)"
+author = "@NiklasRosenstein"
+
+[[entries]]
 id = "6f19ee07-712c-43aa-b040-58f496aa4cb5"
 type = "feature"
 description = "Components can use Helm `lookup`: a local component enables it for every invocation with `lookup: true` in its `nyl-component.yaml`, and the annotation `k8s.nyl/helm-lookup: \"true\"` or `\"false\"` on a Component overrides it, including for remote shortcuts and aliases. It reads the Release's objects exactly as `spec.lookup` does. Any other annotation value fails with `NYL-HELM-LOOKUP-ANNOTATION-INVALID`; a HelmChart takes `spec.lookup` and rejects the annotation with `NYL-HELM-LOOKUP-ANNOTATION-MISPLACED`"

@@ -37,6 +37,10 @@ to admit the combined candidate's namespaces and resource kinds, and the
 summary lists them. Selected and retained state files must stay outside every
 candidate Release directory and must not overlap rendered files.
 
+If a retained Release used its default because no carry file or branch copy
+existed, Nyl leaves that state path absent and keeps the published manifests.
+Select every Release that shares the path when you first publish the file.
+
 ## When a full publication is required
 
 - The destination has never been published, or its ownership index predates
