@@ -102,7 +102,7 @@ jobs:
             TMP,{{ DEV_DRIVE }}/tmp
             TEMP,{{ DEV_DRIVE }}/tmp
 
-      # The cache action restores ./target, so it links to the Dev Drive.
+      # Keep Cargo's default path and put build artifacts on the Dev Drive.
       - name: Keep the build on the Dev Drive
         if: runner.os == 'Windows'
         shell: pwsh
@@ -122,13 +122,30 @@ jobs:
         shell: pwsh
         run: '"CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=rust-lld" >> $env:GITHUB_ENV'
 
-      # The Cargo workspace is the repository root, so its target directory is
-      # ./target (the default). Only develop saves caches; pull requests restore
-      # them, which keeps the repository under the Actions cache size limit.
+      # Archive the real directory on Windows. Git for Windows' tar can
+      # store the target junction as a link and omit the compiled dependencies.
+      # Only develop saves caches. Pull requests restore them.
       - name: Cache Rust dependencies
+        id: rust-cache
         uses: Swatinem/rust-cache@v2
         with:
+          key: ${{ runner.os == 'Windows' && 'dev-drive-v2' || '' }}
+          cache-targets: ${{ runner.os != 'Windows' }}
+          cache-directories: ${{ runner.os == 'Windows' && format('{0}/target', env.DEV_DRIVE) || '' }}
           save-if: ${{ github.ref == 'refs/heads/develop' }}
+
+      - name: Check compiled dependencies on a Windows cache hit
+        if: runner.os == 'Windows' && steps.rust-cache.outputs.cache-hit == 'true'
+        shell: pwsh
+        run: |
+          $count = 0
+          if (Test-Path target/debug/deps) {
+            $count = @(Get-ChildItem target/debug/deps -File -Filter '*.rlib').Count
+          }
+          Write-Host "Restored $count Rust libraries in target/debug/deps"
+          if ($count -eq 0) {
+            Write-Host "::warning::The Rust cache key matched but no compiled libraries were restored."
+          }
 
       - name: Install pinned Helm and kubeconform
         uses: jdx/mise-action@v5
