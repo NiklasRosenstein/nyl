@@ -4,13 +4,15 @@
 //!
 //! Pull requests are branches, merges are squash commits, and a CI job is one
 //! invocation in a fresh clone at a commit, so orchestration only ever sees
-//! commits, refs, and commands. Git runs as the `git` command line with its
-//! identity passed per invocation, never through the process environment.
+//! commits, refs, and commands. Set up repositories in-process and pass
+//! the identity for command-line Git operations per invocation.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use git2::build::{CloneLocal, RepoBuilder};
+use git2::{Repository, RepositoryInitOptions};
 use tempfile::TempDir;
 
 use super::format::{BranchStep, CommitStep, FileStep, MergeStep, SquashMergeStep};
@@ -38,14 +40,18 @@ impl World {
             clones: AtomicUsize::new(0),
         };
         std::fs::create_dir_all(world.scenario_tmp()).unwrap();
-        git(
-            world.root.path(),
-            &["init", "--quiet", "--bare", "--initial-branch=main", "project.git"],
-        );
-        git(
-            world.root.path(),
-            &["clone", "--quiet", world.project_url().as_str(), "work"],
-        );
+        Repository::init_opts(
+            world.bare(),
+            RepositoryInitOptions::new().bare(true).initial_head("main"),
+        )
+        .expect("initialize project.git");
+        Repository::init_opts(
+            world.work(),
+            RepositoryInitOptions::new()
+                .initial_head("main")
+                .origin_url(&world.project_url()),
+        )
+        .expect("initialize the working repository");
         world.copy_into_work(project, &|text| text.to_owned());
         world.commit_and_push("main", "Initial project");
         world
@@ -120,14 +126,30 @@ impl World {
             &self.work(),
             &["commit", "--quiet", "--allow-empty", "--message", message],
         );
-        git(
-            &self.work(),
-            &["push", "--quiet", "origin", &format!("HEAD:refs/heads/{branch}")],
+        self.push(branch);
+    }
+
+    fn push(&self, branch: &str) {
+        let work = Repository::open(self.work()).unwrap();
+        let reference = format!("refs/heads/{branch}");
+        work.find_remote("origin")
+            .unwrap()
+            .push(&[&reference], None)
+            .unwrap_or_else(|error| panic!("push {branch}: {error}"));
+        // A successful libgit2 transport can still report a rejected ref.
+        assert_eq!(
+            self.repository().refname_to_id(&reference).unwrap(),
+            work.refname_to_id("HEAD").unwrap()
         );
     }
 
     fn checkout(&self, branch: &str) {
-        git(&self.work(), &["fetch", "--quiet", "origin"]);
+        Repository::open(self.work())
+            .unwrap()
+            .find_remote("origin")
+            .unwrap()
+            .fetch(&[] as &[&str], None, None)
+            .expect("fetch project.git");
         git(
             &self.work(),
             &["checkout", "--quiet", "-B", branch, &format!("origin/{branch}")],
@@ -211,10 +233,7 @@ impl World {
                 &format!("origin/{}", step.branch),
             ],
         );
-        git(
-            &self.work(),
-            &["push", "--quiet", "origin", &format!("HEAD:refs/heads/{}", step.into)],
-        );
+        self.push(&step.into);
     }
 
     /// A `delete-branch` step. The host forgets what no ref names anymore, as
@@ -260,17 +279,33 @@ impl World {
         std::fs::create_dir_all(&jobs).unwrap();
         let count = self.clones.fetch_add(1, Ordering::Relaxed);
         let path = jobs.join(format!("job-{count}"));
-        git(
-            &jobs,
-            &[
-                "clone",
-                "--quiet",
-                "--branch",
-                branch,
-                self.project_url().as_str(),
-                path.to_str().unwrap(),
-            ],
-        );
+        // libgit2's local transport packs every advertised ref, including
+        // commits only a pull-request or keep ref names. In that case use
+        // Git's normal file transport so an offline job cannot see them.
+        let only_branches_and_tags = self
+            .repository()
+            .references()
+            .unwrap()
+            .all(|reference| reference.is_ok_and(|r| r.is_branch() || r.is_tag()));
+        if only_branches_and_tags {
+            RepoBuilder::new()
+                .branch(branch)
+                .clone_local(CloneLocal::None)
+                .clone(&self.project_url(), &path)
+                .unwrap_or_else(|error| panic!("clone project.git at {branch}: {error}"));
+        } else {
+            git(
+                &jobs,
+                &[
+                    "clone",
+                    "--quiet",
+                    "--branch",
+                    branch,
+                    &self.project_url(),
+                    path.to_str().unwrap(),
+                ],
+            );
+        }
         path
     }
 
@@ -301,8 +336,8 @@ impl World {
     }
 
     /// `project.git`, for reads that need no `git` process.
-    pub fn repository(&self) -> git2::Repository {
-        git2::Repository::open_bare(self.bare()).expect("project.git opens")
+    pub fn repository(&self) -> Repository {
+        Repository::open_bare(self.bare()).expect("project.git opens")
     }
 
     /// The commit a revision of `project.git` names, such as `main~1`.
