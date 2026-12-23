@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 284" width="1120" height="284" role="img" aria-labelledby="title desc">
+  <title id="title">Nyl · Infrastructure from Git</title>
+  <desc id="desc">An image digest and a database host feed into Kubernetes manifests that Nyl publishes to Git.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#8ae3c1" opacity=".19"/>
+    </pattern>
+    <linearGradient id="paper">
+      <stop stop-color="#121e1c"/>
+      <stop offset="1" stop-color="#172d29"/>
+    </linearGradient>
+    <path id="sheet" d="M0 -37 65 -2 0 33 -65 -2Z" stroke-linejoin="round" stroke-width="2.6"/>
+    <path id="arrow" d="M-7 -6 0 0 -7 6" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1120" height="284" rx="18" fill="url(#paper)"/>
+  <rect x="414" width="706" height="284" rx="18" fill="url(#grid)"/>
+  <g fill="#fcfaf1" font-family="Arial, sans-serif">
+    <g id="brand">
+      <g transform="translate(56 74) scale(1.25)">
+        <rect width="64" height="64" rx="14" fill="#46D9BD"/>
+        <path d="M17 47V17h8l14 19V17h8v30h-8L25 28v19z" fill="#0B1217"/>
+      </g>
+      <text x="154" y="148" font-family="Georgia, 'Liberation Serif', serif" font-size="104" font-weight="bold" letter-spacing="-4">Nyl</text>
+      <text x="56" y="213" font-size="32" letter-spacing="-.6">Infrastructure from Git</text>
+    </g>
+    <g id="workflow">
+      <g fill="none" stroke-width="2.5">
+        <path d="M519 66H630L706 142H764" stroke="#7bdfc2"/>
+        <path d="M519 199H649L706 142" stroke="#f4bf77"/>
+        <circle cx="706" cy="142" r="5" fill="#fcfaf1"/>
+        <use href="#arrow" x="764" y="142" stroke="#7bdfc2"/>
+        <path d="M916 142H990" stroke="#7bdfc2"/>
+        <use href="#arrow" x="990" y="142" stroke="#7bdfc2"/>
+      </g>
+      <!-- OCI image -->
+      <g transform="translate(477 66)" stroke="#7bdfc2" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M0 -31 29 -15V17L0 33 -29 17V-15Z" fill="#24534a"/>
+        <path d="M0 -31 29 -15 0 1 -29 -15Z" fill="#7bdfc2"/>
+        <path d="M0 1 29 -15V17L0 33Z" fill="#15332f"/>
+        <path d="M-15 -23 14 -7" stroke="#24534a"/>
+        <path d="M14 -6V6" stroke-width="5"/>
+      </g>
+      <!-- Database -->
+      <g transform="translate(477 199)" stroke="#f4bf77" stroke-width="2.5">
+        <path d="M-28 -21V20C-28 34 28 34 28 20V-21" fill="#493c2b"/>
+        <ellipse cy="-21" rx="28" ry="10" fill="#f4bf77"/>
+        <path d="M-28 -8C-28 6 28 6 28 -8M-28 6C-28 20 28 20 28 6" fill="none"/>
+      </g>
+      <!-- Rendered YAML -->
+      <g transform="translate(840 129)" stroke="#7bdfc2">
+        <use href="#sheet" y="34" fill="#163832"/>
+        <use href="#sheet" y="17" fill="#26584e"/>
+        <use href="#sheet" fill="#adf2da"/>
+        <path d="M-25 -8 -6 -18M-13 -2 13 -16M-2 4 13 -4M10 10 35 -4" fill="none" stroke="#15332f" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <!-- Git -->
+      <g transform="translate(1037 142)" stroke="#7bdfc2" fill="#172d29" stroke-width="4">
+        <path d="M-14 -17V16M-14 16C-14 -4 14 8 14 -16" fill="none"/>
+        <circle cx="-14" cy="-21" r="7"/>
+        <circle cx="14" cy="-21" r="7"/>
+        <circle cx="-14" cy="21" r="7"/>
+      </g>
+      <g font-size="22" text-anchor="middle">
+        <text x="477" y="128">Image digest</text>
+        <text x="477" y="259">Database host</text>
+        <text x="840" y="232">Manifests</text>
+        <text x="1037" y="203">Git</text>
+      </g>
+    </g>
+  </g>
+</svg>
