@@ -246,14 +246,6 @@ pub fn locate_checkout_project(
     )))
 }
 
-/// Find the root of the Git worktree containing `path`: the nearest ancestor
-/// holding a `.git` directory or file.
-pub fn find_worktree_root(path: &Path) -> Option<PathBuf> {
-    path.ancestors()
-        .find(|directory| directory.join(".git").exists())
-        .map(Path::to_path_buf)
-}
-
 fn normalize(path: &Path) -> PathBuf {
     let mut normalized = PathBuf::new();
     for component in path.components() {

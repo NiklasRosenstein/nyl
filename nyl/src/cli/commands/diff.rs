@@ -7,7 +7,6 @@ use crate::cli::commands::render::{
 };
 use nyl_render::{
     kubernetes::{
-        extract_name,
         hooks::{self, HookTask, IgnoredHook, ReleasePlan},
         lifecycle::{prepare_desired_manifests, prunable_keys, ObjectScopes},
         prune::{prune_decision, PruneDecision},
@@ -239,20 +238,6 @@ fn release_identity(
     }
     let missing = || NylError::config("No Release resource found. Specify --name and --namespace");
     Ok((name.ok_or_else(missing)?, namespace.ok_or_else(missing)?))
-}
-
-/// Extract component name from manifests (use first resource name)
-pub fn extract_component_name(manifests: &[serde_json::Value]) -> Result<String> {
-    if manifests.is_empty() {
-        return Err(NylError::Config("No manifests to diff".to_string()));
-    }
-
-    // Try to extract from first resource
-    let first = &manifests[0];
-    let name = extract_name(first)?;
-
-    // Use the resource name as component name (could be improved)
-    Ok(name)
 }
 
 /// Annotation attached to an added resource

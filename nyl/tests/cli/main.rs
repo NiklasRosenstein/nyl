@@ -18,7 +18,6 @@ mod init_gitops_test;
 mod integration_test;
 mod kind_filtering_test;
 mod kyverno_test;
-mod phase2_test;
 mod pod_checksum_test;
 mod release_commands_test;
 mod render_tree_test;

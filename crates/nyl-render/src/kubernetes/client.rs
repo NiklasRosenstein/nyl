@@ -256,17 +256,6 @@ impl KubeRsClient {
             .map_err(Into::into)
     }
 
-    /// Create a new Kubernetes client using an explicitly resolved kube context.
-    pub async fn from_context(context: Option<&str>) -> Result<Self> {
-        tracing::debug!(has_context = context.is_some(), "Initializing Kubernetes client");
-        let config = Self::load_kube_config(None, context).await?;
-        tracing::debug!("Creating kube-rs client from loaded config");
-        let client = Client::try_from(config)?;
-        let kube_client = Self::from_client(client).await?;
-        tracing::debug!("Kubernetes client initialization complete");
-        Ok(kube_client)
-    }
-
     /// Create a new Kubernetes client from an existing kube::Client
     pub async fn from_client(client: Client) -> Result<Self> {
         let started = Instant::now();

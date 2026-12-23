@@ -30,7 +30,7 @@ use serde_json::Value;
 use super::ids::{ChangeDigest, CommitId, EnvironmentName, ExecutionKey, JsonPointer, RunId, Uid, UnitName};
 use super::ports::StateSide;
 use super::time::Timestamp;
-use crate::constants::{API_VERSION_ARTIFACTS, API_VERSION_GITOPS};
+use crate::constants::API_VERSION_GITOPS;
 
 pub use super::blocked::BlockedReason;
 
@@ -135,11 +135,6 @@ impl StateLocation {
     /// short name or a `refs/heads/…` name. Other full `refs/…` names have none.
     pub fn is_branch_ref(configured: &str) -> bool {
         !configured.starts_with("refs/") || configured.starts_with("refs/heads/")
-    }
-
-    /// Whether both state refs have a branch in the clone, by [`Self::is_branch_ref`].
-    pub fn has_local_branches(&self) -> bool {
-        Self::is_branch_ref(&self.desired_ref) && Self::is_branch_ref(&self.observed_ref)
     }
 
     /// The full name of a configured state ref: a short name is a branch.
@@ -839,11 +834,6 @@ impl ArtifactDocument {
     pub fn digest(&self) -> String {
         let bytes = crate::digest::canonical_json_bytes(self).expect("artifact documents serialize to JSON");
         crate::digest::sha256_prefixed(&bytes)
-    }
-
-    /// Whether the document is a built-in artifact kind.
-    pub fn is_builtin(&self) -> bool {
-        self.api_version == API_VERSION_ARTIFACTS
     }
 }
 

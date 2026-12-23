@@ -214,13 +214,6 @@ impl KubernetesReleaseStorage {
         format!("nyl.release.v1.{}.{}", release_name, revision)
     }
 
-    /// Parse revision number from secret name
-    #[allow(dead_code)]
-    fn parse_revision(name: &str) -> Option<u32> {
-        // Format: nyl.release.v1.<component>.<revision>
-        name.split('.').next_back()?.parse().ok()
-    }
-
     /// Encode string to ByteString
     fn encode_base64(data: &str) -> ByteString {
         ByteString(data.as_bytes().to_vec())
@@ -1075,19 +1068,6 @@ mod tests {
             KubernetesReleaseStorage::secret_name("my-component", 42),
             "nyl.release.v1.my-component.42"
         );
-    }
-
-    #[test]
-    fn test_parse_revision() {
-        assert_eq!(
-            KubernetesReleaseStorage::parse_revision("nyl.release.v1.myapp.1"),
-            Some(1)
-        );
-        assert_eq!(
-            KubernetesReleaseStorage::parse_revision("nyl.release.v1.myapp.42"),
-            Some(42)
-        );
-        assert_eq!(KubernetesReleaseStorage::parse_revision("invalid"), None);
     }
 
     #[test]

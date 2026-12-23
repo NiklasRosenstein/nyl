@@ -30,7 +30,7 @@ use nyl_orchestration::rules::promotion_paths::{self, PathChecks};
 use nyl_orchestration::shell::coverage::ProjectReads;
 use nyl_render::gitops::GitOpsInventory;
 use nyl_render::resources::GitOpsResource;
-use nyl_render::{NylError, Result};
+use nyl_render::Result;
 
 /// The PromotionPaths the project declares, by name.
 pub fn declared_paths(inventory: &GitOpsInventory) -> Vec<PromotionPath> {
@@ -170,18 +170,6 @@ fn findings_of(
         deployments: &deployments,
         bound_types: &bound_types,
     })
-}
-
-/// The findings as one configuration error, each with its code and fix.
-pub fn as_error(findings: &[Finding]) -> NylError {
-    NylError::config(format!(
-        "PromotionPaths are invalid:\n{}",
-        findings
-            .iter()
-            .map(|finding| format!("  - {finding}"))
-            .collect::<Vec<_>>()
-            .join("\n")
-    ))
 }
 
 /// The PromotionPath `name` with both ends resolved, as `nyl promote` and

@@ -115,14 +115,6 @@ pub struct RenderArgs {
     pub context: Option<String>,
 }
 
-/// Output format for rendered manifests
-#[derive(Debug, Clone, Copy)]
-enum OutputFormat {
-    Yaml,
-    #[allow(dead_code)]
-    Json,
-}
-
 /// Whether a command connects to the target's cluster after rendering.
 /// Rendering itself never does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -594,34 +586,19 @@ pub async fn execute(args: RenderArgs) -> Result<()> {
         },
     )
     .await;
-    output_manifests(&output, OutputFormat::Yaml, preflight.strip_empty_metadata_labels)?;
+    output_manifests(&output, preflight.strip_empty_metadata_labels)?;
     validation
 }
 
-// Note: parse_yaml_documents is now replaced by SourceContext::parse_yaml_documents
-/// (i.e. it is a HelmChart or Component, not a plain k8s manifest)
-fn output_manifests(
-    manifests: &[serde_json::Value],
-    format: OutputFormat,
-    strip_empty_metadata_labels: bool,
-) -> Result<()> {
+fn output_manifests(manifests: &[serde_json::Value], strip_empty_metadata_labels: bool) -> Result<()> {
     let manifests = prepare_manifests_for_output(manifests, strip_empty_metadata_labels);
 
-    match format {
-        OutputFormat::Yaml => {
-            for (i, manifest) in manifests.iter().enumerate() {
-                if i > 0 {
-                    println!("---");
-                }
-                let yaml = nyl_render::yaml::serialize_yaml_value(manifest).map_err(NylError::YamlEmit)?;
-                print!("{}", yaml);
-            }
+    for (i, manifest) in manifests.iter().enumerate() {
+        if i > 0 {
+            println!("---");
         }
-        OutputFormat::Json => {
-            let json = serde_json::to_string_pretty(&manifests)
-                .map_err(|e| NylError::Config(format!("Failed to serialize JSON: {}", e)))?;
-            println!("{}", json);
-        }
+        let yaml = nyl_render::yaml::serialize_yaml_value(manifest).map_err(NylError::YamlEmit)?;
+        print!("{}", yaml);
     }
     Ok(())
 }

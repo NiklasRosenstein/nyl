@@ -733,6 +733,14 @@ components_search_paths = ["comps1", "comps2"]
         let config = ProjectConfig::load(Some(config_path), crate::config::test_catalogue()).unwrap();
         let resolved = config.resolve_component_chart_dir("v1.example.io/WebApp").unwrap();
         assert_eq!(resolved, root2.join("v1.example.io/WebApp"));
+        assert!(config.resolve_component_chart_dir("v1.example.io/Missing").is_err());
+
+        // The first configured path wins when both contain the chart.
+        fs::write(root1.join("v1.example.io/WebApp/Chart.yaml"), "apiVersion: v2").unwrap();
+        assert_eq!(
+            config.resolve_component_chart_dir("v1.example.io/WebApp").unwrap(),
+            root1.join("v1.example.io/WebApp")
+        );
     }
 
     #[test]

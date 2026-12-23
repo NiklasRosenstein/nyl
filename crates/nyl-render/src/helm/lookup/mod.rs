@@ -244,11 +244,6 @@ impl LookupConfig {
         self.backend.cacheable()
     }
 
-    /// The references to treat as absent that have hidden no object so far.
-    pub fn unmatched_refreshes(&self) -> Vec<ObjectRef> {
-        self.refresh.unmatched()
-    }
-
     fn store(&self, scope: &ReleaseScope) -> Arc<dyn ObjectStore> {
         let store = self.backend.store(scope);
         if self.refresh.is_empty() {
