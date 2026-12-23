@@ -90,6 +90,11 @@ spec:
             .arg("test")
             .arg("--all")
             .current_dir(temp.path())
+            // The fixture connects only to loopback. An inherited proxy can fail before exec auth.
+            .env_remove("HTTPS_PROXY")
+            .env_remove("https_proxy")
+            .env_remove("HTTP_PROXY")
+            .env_remove("http_proxy")
             .env("KUBECONFIG", &kubeconfig_path);
 
         cmd.assert()

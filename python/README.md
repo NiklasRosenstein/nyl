@@ -181,7 +181,7 @@ From the repository root:
 
 ```bash
 mise run python-check  # Ruff, type checking, parallel tests, checkout-built CLI
-mise run python-build # Stamp Cargo-derived version, then build wheel and sdist
+mise run python-build # Check Cargo-derived version, then build wheel and sdist
 mise run pre-commit   # Required Rust and Python checks
 ```
 
@@ -189,7 +189,7 @@ Or inside `python/`:
 
 ```bash
 uv sync --locked
-uv run python scripts/version.py
+uv run python scripts/version.py --check
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
@@ -202,13 +202,13 @@ Cargo's configured target and output directory. Set `NYL_TEST_EXECUTABLE` to use
 a binary you built separately.
 
 `scripts/version.py` derives the release version from root `Cargo.toml` and stamps
-`src/nyl/_version.py` before building. For CLI `0.MINOR.PATCH`, Python uses
+`src/nyl/_version.py` during the release commit. For CLI `0.MINOR.PATCH`, Python uses
 `0.2MINOR.PATCH` (concatenation): `0.5.9` → `0.25.9`, `0.10.3` → `0.210.3`.
 From CLI 1.x, versions match. Strict SemVer prereleases `alpha.N`, `beta.N`, and
 `rc.N` map to PEP 440 `aN`, `bN`, and `rcN`. Other prereleases and build metadata
 are rejected. The stamped file is build metadata, not a separately maintained
-release counter. Stamp after synchronizing the development environment;
-`uv run --no-sync` can use that environment when preparing a newer native release.
+release counter. Local checks and CI verify
+the tracked version with `python scripts/version.py --check` from `python/`.
 The source distribution includes its stamped version and builds without the Rust
 repository, Cargo, or Nyl.
 

@@ -13,23 +13,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_NAME="kind-filtering-append-release"
-NAMESPACE="test-${TEST_NAME}"
+cd "${SCRIPT_DIR}"
+# Use the same context as config/clusters/minikube.yaml for every operation.
+kube() { kubectl --context minikube "$@"; }
 
 echo "==================================="
 echo "Integration Test: ${TEST_NAME}"
 echo "==================================="
-
-# Cleanup function
-cleanup() {
-    echo ""
-    echo "Cleaning up test resources..."
-    kubectl delete namespace "${NAMESPACE}" --ignore-not-found=true || true
-    kubectl delete crd testresources.example.com --ignore-not-found=true || true
-    rm -f "${SCRIPT_DIR}/${TEST_NAME}.yaml"
-}
-
-# Register cleanup on exit
-trap cleanup EXIT
 
 # Check prerequisites
 if ! command -v nyl &> /dev/null; then
@@ -43,7 +33,7 @@ if ! command -v kubectl &> /dev/null; then
 fi
 
 # Verify cluster is accessible
-if ! kubectl cluster-info &> /dev/null; then
+if ! kube cluster-info &> /dev/null; then
     echo "ERROR: Cannot connect to Kubernetes cluster"
     exit 1
 fi
@@ -51,27 +41,54 @@ fi
 echo "✓ Prerequisites verified"
 echo ""
 
+# Never adopt a pre-existing namespace or cluster-scoped CRD.
+TEST_DIR=$(mktemp -d "${SCRIPT_DIR}/kind-filter-XXXXXXXX")
+MANIFEST="${TEST_DIR}/test.yaml"
+RUN_ID=$(basename "${TEST_DIR}" | tr '[:upper:]' '[:lower:]')
+NAMESPACE="test-${RUN_ID}"
+CRD="testresources.${RUN_ID}.example.com"
+namespace_created=false
+cleanup() {
+    local status=$?
+    if "$namespace_created"; then
+        kube delete crd -l "nyl-test-run=${RUN_ID}" --ignore-not-found=true || status=1
+        kube delete namespace "${NAMESPACE}" --ignore-not-found=true || status=1
+    fi
+    rm -f "${MANIFEST}" && rmdir "${TEST_DIR}" || status=1
+    exit "$status"
+}
+trap cleanup EXIT
+
+existing=$(kube get crd "${CRD}" --ignore-not-found -o name)
+if [[ -n "$existing" ]]; then
+    echo "Refusing to modify existing CRD ${CRD}" >&2
+    exit 1
+fi
+
 # Create test namespace
 echo "Creating test namespace: ${NAMESPACE}"
-kubectl create namespace "${NAMESPACE}"
+kube create namespace "${NAMESPACE}"
+namespace_created=true
 echo "✓ Namespace created"
 echo ""
 
 # Create test manifest
 echo "Creating test manifest..."
-cat > "${SCRIPT_DIR}/${TEST_NAME}.yaml" <<'EOF'
-apiVersion: k8s.gitops.nyl/v1
+cat > "${MANIFEST}" <<EOF
+apiVersion: k8s.nyl/v1
 kind: Release
 metadata:
   name: test-filter
-  namespace: test-kind-filtering-append-release
+  namespace: ${NAMESPACE}
 ---
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
-  name: testresources.example.com
+  name: ${CRD}
+  labels:
+    nyl-test-run: ${RUN_ID}
 spec:
-  group: example.com
+  group: ${RUN_ID}.example.com
   names:
     kind: TestResource
     plural: testresources
@@ -91,7 +108,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: test-config
-  namespace: test-kind-filtering-append-release
+  namespace: ${NAMESPACE}
 data:
   key: value
   test: "kind-filtering"
@@ -100,7 +117,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: test-deployment
-  namespace: test-kind-filtering-append-release
+  namespace: ${NAMESPACE}
 spec:
   replicas: 1
   selector:
@@ -129,10 +146,10 @@ echo ""
 echo "======================================="
 echo "Phase 1: Applying CRDs only"
 echo "======================================="
-nyl apply --target minikube "${SCRIPT_DIR}/${TEST_NAME}.yaml" --only-kind=CustomResourceDefinition
+nyl apply --target minikube "${MANIFEST}" --only-kind=CustomResourceDefinition
 
 # Verify CRD exists
-if ! kubectl get crd testresources.example.com &> /dev/null; then
+if ! kube get crd "${CRD}" &> /dev/null; then
     echo "ERROR: CRD not created"
     exit 1
 fi
@@ -140,9 +157,9 @@ echo "✓ CRD created"
 
 # Wait for CRD to be established
 echo "Waiting for CRD to be established..."
-if ! kubectl wait --for condition=established crd/testresources.example.com --timeout=30s; then
+if ! kube wait --for condition=established "crd/${CRD}" --timeout=30s; then
     echo "ERROR: CRD did not become established"
-    kubectl describe crd testresources.example.com
+    kube describe crd "${CRD}"
     exit 1
 fi
 echo "✓ CRD established"
@@ -152,7 +169,7 @@ echo ""
 echo "======================================="
 echo "Previewing Phase 2 with diff"
 echo "======================================="
-nyl diff --target minikube "${SCRIPT_DIR}/${TEST_NAME}.yaml" \
+nyl diff --target minikube "${MANIFEST}" \
     --exclude-kind=CustomResourceDefinition \
     --append-release
 echo ""
@@ -161,33 +178,33 @@ echo ""
 echo "======================================="
 echo "Phase 2: Applying remaining resources"
 echo "======================================="
-nyl apply --target minikube "${SCRIPT_DIR}/${TEST_NAME}.yaml" \
+nyl apply --target minikube "${MANIFEST}" \
     --exclude-kind=CustomResourceDefinition \
     --append-release
 
 # Verify CRD still exists (not pruned)
-if ! kubectl get crd testresources.example.com &> /dev/null; then
+if ! kube get crd "${CRD}" &> /dev/null; then
     echo "ERROR: CRD was pruned (should have been preserved by --append-release)"
     exit 1
 fi
 echo "✓ CRD still exists (not pruned)"
 
 # Verify ConfigMap exists
-if ! kubectl get configmap test-config -n "${NAMESPACE}" &> /dev/null; then
+if ! kube get configmap test-config -n "${NAMESPACE}" &> /dev/null; then
     echo "ERROR: ConfigMap not created"
     exit 1
 fi
 echo "✓ ConfigMap created"
 
 # Verify Deployment exists
-if ! kubectl get deployment test-deployment -n "${NAMESPACE}" &> /dev/null; then
+if ! kube get deployment test-deployment -n "${NAMESPACE}" &> /dev/null; then
     echo "ERROR: Deployment not created"
     exit 1
 fi
 echo "✓ Deployment created"
 
 # Verify deployment has correct labels
-LABELS=$(kubectl get deployment test-deployment -n "${NAMESPACE}" -o jsonpath='{.spec.template.metadata.labels.app}')
+LABELS=$(kube get deployment test-deployment -n "${NAMESPACE}" -o jsonpath='{.spec.template.metadata.labels.app}')
 if [ "${LABELS}" != "test-filter" ]; then
     echo "ERROR: Deployment has incorrect labels: ${LABELS}"
     exit 1
@@ -198,12 +215,10 @@ echo "✓ Deployment has correct labels"
 echo ""
 echo "Validating nyl release state..."
 RELEASE_NAME="test-filter"
-RELEASE_CONFIGMAP=$(kubectl get configmap -n "${NAMESPACE}" -l "app.kubernetes.io/name=nyl,app.kubernetes.io/instance=${RELEASE_NAME}" -o name | head -1)
-
-if [ -z "${RELEASE_CONFIGMAP}" ]; then
-    echo "WARNING: No nyl release ConfigMap found (might be stored differently)"
-else
-    echo "✓ Nyl release state found: ${RELEASE_CONFIGMAP}"
+RELEASE_SECRETS=$(kube get secrets -n "${NAMESPACE}" -l "k8s.nyl/release=${RELEASE_NAME}" -o name)
+if [ -z "${RELEASE_SECRETS}" ]; then
+    echo "ERROR: No release Secret found for ${RELEASE_NAME}"
+    exit 1
 fi
 
 echo ""

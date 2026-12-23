@@ -190,6 +190,16 @@ jobs:
         working-directory: nyl
         run: cargo test --workspace --features nyl/test-clock,nyl/test-kinds
 
+      - name: Install pinned Kyverno
+        if: runner.os == 'Linux'
+        uses: jdx/mise-action@v5
+        with:
+          install_args: kyverno
+
+      - name: Run Kyverno integration tests
+        if: runner.os == 'Linux'
+        run: cargo test -p nyl --features test-clock,test-kinds --test kyverno_test -- --ignored
+
   native-tools:
     name: Native tools (M4)
     runs-on: ubuntu-latest

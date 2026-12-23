@@ -1,25 +1,11 @@
 /// Integration tests for Kyverno post-processor with annotation-based policies
 use assert_cmd::Command;
 use std::fs;
-use std::process::Command as StdCommand;
 use tempfile::TempDir;
 
-/// Helper to check if kyverno CLI is available
-fn is_kyverno_available() -> bool {
-    StdCommand::new("kyverno")
-        .arg("version")
-        .output()
-        .map(|output| output.status.success())
-        .unwrap_or(false)
-}
-
 #[test]
+#[ignore = "requires the Kyverno CLI, run with mise run test-kyverno"]
 fn test_global_scope_mutating_policy() {
-    if !is_kyverno_available() {
-        eprintln!("Skipping test: Kyverno CLI not available");
-        return;
-    }
-
     let temp = TempDir::new().unwrap();
 
     fs::write(
@@ -79,12 +65,8 @@ spec:
 }
 
 #[test]
-fn test_global_scope_cluster_policy() {
-    if !is_kyverno_available() {
-        eprintln!("Skipping test: Kyverno CLI not available");
-        return;
-    }
-
+#[ignore = "requires the Kyverno CLI, run with mise run test-kyverno"]
+fn test_legacy_cluster_policy_is_rejected_by_kyverno_1_20() {
     let temp = TempDir::new().unwrap();
 
     fs::write(
@@ -130,30 +112,16 @@ spec:
         .arg("v1");
 
     let output = cmd.output().unwrap();
-    assert!(
-        output.status.success(),
-        "Command should succeed, stderr: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("my-config"));
-    assert!(!stdout.contains("kind: ClusterPolicy"));
-
-    // Verify ClusterPolicy mutation was applied
-    assert!(
-        stdout.contains("team: platform"),
-        "Expected label 'team: platform' to be added by ClusterPolicy mutation, got:\n{stdout}"
-    );
+    // Kyverno 1.20 removed execution of legacy kyverno.io policies.
+    // Nyl must report the failure instead of silently emitting an unmutated resource.
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("Kyverno apply failed"), "{stderr}");
 }
 
 #[test]
+#[ignore = "requires the Kyverno CLI, run with mise run test-kyverno"]
 fn test_validating_policy_passes() {
-    if !is_kyverno_available() {
-        eprintln!("Skipping test: Kyverno CLI not available");
-        return;
-    }
-
     let temp = TempDir::new().unwrap();
 
     fs::write(
@@ -211,12 +179,8 @@ spec:
 }
 
 #[test]
+#[ignore = "requires the Kyverno CLI, run with mise run test-kyverno"]
 fn test_validation_failure() {
-    if !is_kyverno_available() {
-        eprintln!("Skipping test: Kyverno CLI not available");
-        return;
-    }
-
     let temp = TempDir::new().unwrap();
 
     fs::write(
@@ -274,12 +238,8 @@ spec:
 // and doesn't affect real-world usage where policies are typically orthogonal.
 
 #[test]
+#[ignore = "requires the Kyverno CLI, run with mise run test-kyverno"]
 fn test_unannotated_policy_emitted_as_output() {
-    if !is_kyverno_available() {
-        eprintln!("Skipping test: Kyverno CLI not available");
-        return;
-    }
-
     let temp = TempDir::new().unwrap();
 
     fs::write(
@@ -342,12 +302,8 @@ spec:
 }
 
 #[test]
+#[ignore = "requires the Kyverno CLI, run with mise run test-kyverno"]
 fn test_policy_resources_excluded_from_mutation() {
-    if !is_kyverno_available() {
-        eprintln!("Skipping test: Kyverno CLI not available");
-        return;
-    }
-
     let temp = TempDir::new().unwrap();
 
     fs::write(
@@ -432,12 +388,8 @@ data:
 }
 
 #[test]
+#[ignore = "requires the Kyverno CLI, run with mise run test-kyverno"]
 fn test_non_global_scope_warning() {
-    if !is_kyverno_available() {
-        eprintln!("Skipping test: Kyverno CLI not available");
-        return;
-    }
-
     let temp = TempDir::new().unwrap();
 
     fs::write(
@@ -472,7 +424,9 @@ spec:
     .unwrap();
 
     let mut cmd = Command::new(assert_cmd::cargo::cargo_bin!("nyl"));
-    cmd.arg("render")
+    cmd.env_remove("RUST_LOG")
+        .arg("render")
+        .arg("--no-cache")
         .arg(temp.path().join("manifest.yaml"))
         .arg("--offline")
         .arg("--kube-version")

@@ -79,11 +79,11 @@ for test_script in "${TEST_SCRIPTS[@]}"; do
     if bash "${test_script}"; then
         echo ""
         echo "✅ PASSED: ${test_name}"
-        ((PASSED++))
+        ((PASSED += 1))
     else
         echo ""
         echo "❌ FAILED: ${test_name}"
-        ((FAILED++))
+        ((FAILED += 1))
         FAILED_TESTS+=("${test_name}")
     fi
 

@@ -62,9 +62,7 @@ try {
     encoding: "utf8"
   });
   if (gitInit.status !== 0) {
-    console.error(gitInit.stdout);
-    console.error(gitInit.stderr);
-    process.exit(1);
+    throw gitInit.error ?? new Error(`Cannot initialize fixture repository: ${gitInit.stderr}`);
   }
 
   const docker = spawnSync(
@@ -90,6 +88,9 @@ try {
   );
 
   const output = `${docker.stdout || ""}${docker.stderr || ""}`;
+  if (docker.error || docker.status !== 0) {
+    throw docker.error ?? new Error(`Renovate failed (${docker.signal ?? docker.status}): ${output}`);
+  }
   const lines = output.split(/\r?\n/).filter(Boolean);
   const jsonLines = lines
     .map((line) => {
@@ -145,10 +146,10 @@ try {
 
   if (failures > 0) {
     console.error(`\nMatcher validation failed (${failures} failure(s)).`);
-    process.exit(1);
+    process.exitCode = 1;
+  } else {
+    console.log(`\nMatcher validation succeeded (${(expected.cases ?? []).length} case(s)).`);
   }
-
-  console.log(`\nMatcher validation succeeded (${(expected.cases ?? []).length} case(s)).`);
 } finally {
   fs.rmSync(tempRepo, { recursive: true, force: true });
 }
