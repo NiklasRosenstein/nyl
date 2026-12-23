@@ -124,26 +124,6 @@ impl WorktreeManager {
 
         Ok(())
     }
-
-    /// Prune stale worktree references
-    #[allow(dead_code)]
-    pub fn prune_worktrees(bare_repo_path: &Path) -> Result<()> {
-        let output = Command::new("git")
-            .arg("-C")
-            .arg(git_cli_path(bare_repo_path))
-            .arg("worktree")
-            .arg("prune")
-            .output()?;
-
-        if !output.status.success() {
-            return Err(GitError::WorktreeFailed(format!(
-                "Failed to prune worktrees: {}",
-                String::from_utf8_lossy(&output.stderr)
-            )));
-        }
-
-        Ok(())
-    }
 }
 
 /// Git for Windows needs ordinary drive/UNC paths when writing worktree links.
@@ -213,7 +193,6 @@ mod tests {
         );
         WorktreeManager::remove_worktree(&bare_path, &worktree_path).unwrap();
         assert!(!worktree_path.exists());
-        WorktreeManager::prune_worktrees(&bare_path).unwrap();
     }
 
     #[cfg(windows)]

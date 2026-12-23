@@ -607,8 +607,7 @@ async fn expand_resource(
             }
         }
 
-        // For Phase 3, pass through other resources as-is
-        // Phase 4+: Use generator for component instantiation
+        // Plain Kubernetes resources pass through unchanged.
         Ok(vec![resource.clone()])
     }
 }

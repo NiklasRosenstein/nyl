@@ -341,31 +341,6 @@ pub struct ManifestValidationInput<'a> {
     pub provenance: &'a std::collections::HashMap<crate::kubernetes::ResourceKey, crate::render::Provenance>,
 }
 
-/// Validate final documents when no expansion provenance is available.
-pub async fn validate_manifests(
-    args: &ValidationArgs,
-    config: &ProjectConfig,
-    project: &Path,
-    cluster: Option<&str>,
-    explicit_version: Option<&str>,
-    manifests: &[Value],
-    source: &str,
-) -> Result<()> {
-    validate_manifest_input(
-        args,
-        config,
-        project,
-        cluster,
-        explicit_version,
-        ManifestValidationInput {
-            manifests,
-            source,
-            provenance: &std::collections::HashMap::new(),
-        },
-    )
-    .await
-}
-
 /// Validate exactly the documents a file-based command emits, diffs, or applies.
 pub async fn validate_manifest_input(
     args: &ValidationArgs,

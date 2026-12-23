@@ -534,21 +534,6 @@ impl DependencyRecorder {
         Ok(())
     }
 
-    pub fn replay_directories(&mut self, record: &DependencyRecord) -> Result<()> {
-        for (name, dependency) in &record.dependencies {
-            if dependency.kind == "directory" {
-                let path = name
-                    .strip_prefix("directory:")
-                    .ok_or_else(|| NylError::config(format!("Invalid cached directory dependency name {name:?}")))?;
-                if let Err(error) = self.record_directory(Path::new(path)) {
-                    tracing::debug!(path, %error, "Recorded cache directory is unavailable; treating it as changed");
-                    self.record_bytes(name.clone(), "directory", b"unavailable");
-                }
-            }
-        }
-        Ok(())
-    }
-
     pub fn replay_filesystem_dependencies(&mut self, record: &DependencyRecord) -> Result<()> {
         for (name, dependency) in &record.dependencies {
             let path = match dependency.kind.as_str() {

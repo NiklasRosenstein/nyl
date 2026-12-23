@@ -32,12 +32,6 @@ pub fn deep_merge_value(base: Option<serde_json::Value>, overlay: serde_json::Va
     }
 }
 
-/// Execute a command and return output
-pub fn execute_command(_cmd: &str, _args: &[&str]) -> crate::Result<String> {
-    // Stub implementation
-    Ok(String::new())
-}
-
 /// A repository URL without userinfo, for provenance keys.
 ///
 /// A parseable URL is always re-serialized, so a key does not depend on

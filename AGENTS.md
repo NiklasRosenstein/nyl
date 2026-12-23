@@ -615,7 +615,6 @@ See `BENCHMARKS.md` for detailed performance analysis.
 2. **Doc comments (`///`):** For public APIs (generates rustdoc)
 3. **Documentation site (`nyl/book/`):** User-facing documentation (Astro/Starlight)
 4. **README.md:** Quick start and overview
-5. **IMPLEMENTATION.md:** Development status and technical details
 
 ### Writing Documentation
 - Resource reference pages and catalog summaries are generated from Rust-derived
@@ -767,7 +766,6 @@ See `.github/RELEASE_TESTING.md` for release testing checklist.
 
 - Check existing issues: https://github.com/NiklasRosenstein/nyl/issues
 - Review documentation: https://niklasrosenstein.github.io/nyl/
-- Read implementation notes: `nyl/IMPLEMENTATION.md`
 - Check benchmarks: `nyl/BENCHMARKS.md`
 
 ---

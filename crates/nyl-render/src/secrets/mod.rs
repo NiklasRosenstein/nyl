@@ -1,10 +1,5 @@
-/// Secrets management module
-///
-/// This module provides a pluggable secret provider system for managing
-/// sensitive configuration values.
-///
-/// Phase 2: NullProvider only
-/// Phase 3: SOPS and Kubernetes providers
+//! Secret providers and project configuration.
+
 use crate::{NylError, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -81,9 +76,6 @@ pub trait SecretProvider: Send + Sync {
 pub enum SecretProviderConfig {
     /// Null provider (no encryption, in-memory only)
     Null(NullProviderConfig),
-    // Phase 3: Additional providers
-    // Sops(SopsProviderConfig),
-    // Kubernetes(KubernetesProviderConfig),
 }
 
 /// Configuration for the null provider
@@ -197,7 +189,6 @@ impl SecretsConfig {
     fn create_provider(config: &SecretProviderConfig) -> Result<Box<dyn SecretProvider>> {
         match config {
             SecretProviderConfig::Null(_) => Ok(Box::new(NullProvider::new())),
-            // Phase 3: Add other providers
         }
     }
 

@@ -65,11 +65,6 @@ fn inventory(start_dir: &Path) -> Result<GitOpsInventory> {
     discover_gitops_inventory(start_dir, None, crate::resource_catalogue())
 }
 
-pub fn resolve_target_cluster(start_dir: &Path, target_name: &str) -> Result<ResolvedTargetCluster> {
-    let inventory = inventory(start_dir)?;
-    resolve_target_cluster_from_inventory(&inventory, target_name)
-}
-
 pub fn resolve_target_cluster_from_inventory(
     inventory: &GitOpsInventory,
     target_name: &str,

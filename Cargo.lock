@@ -2056,7 +2056,6 @@ dependencies = [
  "nyl-state",
  "nyl-units",
  "predicates",
- "regex",
  "reqwest",
  "rustls",
  "schemars",
@@ -2089,7 +2088,6 @@ dependencies = [
  "serde_json",
  "serde_path_to_error",
  "sha2",
- "tempfile",
  "thiserror",
 ]
 
@@ -2213,7 +2211,6 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
- "sha2",
  "tempfile",
  "tokio",
  "url",

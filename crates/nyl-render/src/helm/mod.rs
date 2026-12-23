@@ -1,9 +1,5 @@
-/// Helm integration module
-///
-/// This module handles:
-/// - Chart resolution (local paths in Phase 2)
-/// - Template command building
-/// - Chart caching (stubbed for git/OCI in Phase 3)
+//! Local and remote chart resolution, caching and Helm template execution.
+
 use crate::resources::ChartRef;
 use crate::{NylError, Result};
 use std::path::{Path, PathBuf};
@@ -50,10 +46,7 @@ pub struct ResolvedChart {
     pub chart_ref: ChartRef,
 }
 
-/// Helm chart resolver
-///
-/// Phase 2: Supports local paths and search path resolution only
-/// Phase 3: Git and OCI repository support
+/// Resolves local and remote charts for rendering.
 pub struct HelmChartResolver {
     /// Search paths for charts
     search_paths: Vec<PathBuf>,
