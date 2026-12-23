@@ -1,0 +1,35 @@
+#[path = "../scenario/mod.rs"]
+mod scenario;
+
+mod api_migration_test;
+mod apply_crd_order_test;
+mod apply_namespace_test;
+mod apply_unchanged_test;
+mod build_command_test;
+mod build_publication_test;
+mod comment_test;
+mod crate_boundaries_test;
+mod create_release_test;
+mod error_handling_test;
+mod evaluation_depth_test;
+mod exec_auth_output_test;
+mod git_integration_test;
+mod init_gitops_test;
+mod integration_test;
+mod kind_filtering_test;
+mod kyverno_test;
+mod pod_checksum_test;
+mod release_commands_test;
+mod render_tree_test;
+mod resource_validation_test;
+mod schema_annotate_test;
+mod schema_generation_test;
+mod source_checkout_test;
+mod state_command_test;
+mod state_shell_test;
+mod sync_order_test;
+mod util_test;
+mod validate_promotion_paths_test;
+mod validate_units_test;
+mod validation_apply_test;
+mod walkthrough_resources_test;

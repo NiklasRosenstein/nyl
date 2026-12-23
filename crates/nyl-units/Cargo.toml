@@ -48,7 +48,3 @@ tempfile = { workspace = true }
 async-trait = { workspace = true }
 # File URLs for the test publication repository on every platform.
 url = { workspace = true }
-
-[[test]]
-name = "fake_publication_test"
-required-features = ["test-kinds"]
