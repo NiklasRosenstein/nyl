@@ -1,0 +1,33 @@
+#[path = "../scenario/mod.rs"]
+mod scenario;
+
+mod orchestration_approval_test;
+mod orchestration_argocd_test;
+mod orchestration_attest_test;
+mod orchestration_checkpoint_evidence_test;
+mod orchestration_confirm_test;
+mod orchestration_credentials_test;
+mod orchestration_drift_test;
+mod orchestration_evidence_test;
+mod orchestration_exec_test;
+mod orchestration_expiry_shell_test;
+mod orchestration_expiry_test;
+mod orchestration_hold_test;
+mod orchestration_instances_test;
+mod orchestration_lifecycle_test;
+mod orchestration_multi_environment_test;
+mod orchestration_observed_values_test;
+mod orchestration_ownership_test;
+mod orchestration_peer_environments_test;
+mod orchestration_preview_references_test;
+mod orchestration_preview_test;
+mod orchestration_progress_test;
+mod orchestration_promote_test;
+mod orchestration_publication_test;
+mod orchestration_recover_drift_test;
+mod orchestration_scoped_plan_test;
+mod orchestration_shell_test;
+mod orchestration_signal_test;
+mod orchestration_takeover_test;
+mod orchestration_teardown_test;
+mod orchestration_worktree_test;
