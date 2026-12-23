@@ -177,8 +177,8 @@ NylError::kubernetes("message")
 - **Coverage**: Estimated >85%
 
 **New Test Files**:
-- `tests/error_handling_test.rs` - Error handling and classification (7 tests)
-- `tests/util_test.rs` - Utility functions (13 tests)
+- `tests/cli/error_handling_test.rs` - Error handling and classification (7 tests)
+- `tests/cli/util_test.rs` - Utility functions (13 tests)
 
 **Test Coverage by Module**:
 - ✅ Error handling with hints
@@ -236,8 +236,8 @@ panic = "abort"
 3. `PHASE_5_SUMMARY.md` - This file
 4. `.mise.toml` - Tool and task configuration
 5. `benches/config_loading.rs` - Config benchmarks
-6. `tests/error_handling_test.rs` - Error tests
-7. `tests/util_test.rs` - Utility tests
+6. `tests/cli/error_handling_test.rs` - Error tests
+7. `tests/cli/util_test.rs` - Utility tests
 8. `examples/README.md` - Examples overview
 9. `examples/simple-app/` - Complete example project (5 files)
 
