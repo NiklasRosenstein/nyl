@@ -198,6 +198,27 @@ fn test_scenario_git_steps_apply_in_the_test_world() {
     }
 }
 
+/// An offline job cannot see a commit just because the host has its objects
+/// or advertises it through a pull request ref.
+#[test]
+fn test_fresh_clone_excludes_unpublished_and_pull_request_commits() {
+    let world = World::new(&scenario::scenarios_root().join("walkthroughs/_project"));
+    let host = world.repository();
+    let parent = host.head().unwrap().peel_to_commit().unwrap();
+    let author = parent.author();
+    let hidden = host
+        .commit(None, &author, &author, "PR head", &parent.tree().unwrap(), &[&parent])
+        .unwrap();
+    let job_has_commit = || {
+        let job = git2::Repository::open(world.fresh_clone("main")).unwrap();
+        let objects = job.odb().unwrap();
+        objects.exists(hidden)
+    };
+    assert!(!job_has_commit(), "job received an unreachable commit");
+    host.reference("refs/pull/1/head", hidden, false, "open PR").unwrap();
+    assert!(!job_has_commit(), "job received a pull request commit");
+}
+
 /// A file a `commit` step applies can lock a revision, as a `$fromGit`
 /// binding does: `%COMMIT(<revision>)%` is that revision's commit before the
 /// step. The placeholders that name `nyl` steps are refused there.
