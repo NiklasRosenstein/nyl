@@ -5,9 +5,8 @@
 /result
 
 # Rust
-nyl/target/
-nyl/Cargo.lock
-nyl/book/book/
+/target/
+/nyl/coverage/
 **/*.rs.bk
 *.pdb
 
@@ -15,10 +14,6 @@ nyl/book/book/
 todo.txt
 .claude/
 .worktrees/
-
-# Added by cargo
-
-/target
 .codex
 
 # Python client

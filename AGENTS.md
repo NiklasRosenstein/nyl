@@ -12,7 +12,7 @@ Nyl is a fast Kubernetes manifest generator written in Rust. It supports:
 - Kubernetes client integration (kubectl diff/apply)
 - Target-aware Kubernetes GitOps trees, diffs, and publication
 
-**Primary Language:** Rust 1.93.0+  
+**Primary Language:** Rust (see `rust-toolchain.toml`)
 **Build System:** Cargo  
 **Task Runner:** mise  
 **Documentation:** Astro/Starlight
@@ -161,6 +161,7 @@ Reviewers must check the boundary explicitly:
 ├── Cargo.toml         # Workspace: shared version, dependencies, and profiles
 ├── crates/
 │   ├── nyl-core/      # Shared gitops.nyl resources, unit fields, schema catalogue, state types, digests, orchestration traits (no effects)
+│   ├── nyl-git/       # Git transport, authentication and repository helpers
 │   ├── nyl-render/    # Kubernetes rendering and Kubernetes GitOps
 │   ├── nyl-state/     # State store implementations (Git; in-memory for tests)
 │   ├── nyl-orchestration/ # Orchestration decisions and shell; depends only on nyl-core
@@ -172,6 +173,8 @@ Reviewers must check the boundary explicitly:
 │   ├── benches/      # Benchmarks
 │   ├── book/         # Astro/Starlight documentation
 │   └── examples/     # Example projects
+├── python/           # Python client and Command SDK
+├── integrationtests/ # Minikube tests and Renovate fixtures
 ├── docker/           # CI rendering image with Nyl and supporting tools
 ├── examples/         # Top-level examples
 └── .github/          # CI/CD workflows
@@ -185,7 +188,8 @@ binaries and container images.
 ## Development Workflow
 
 ### Prerequisites
-- Rust 1.93.0 or newer
+- Rust pinned by `rust-toolchain.toml`
+- Python 3.11+ and uv for the Python checks
 - kubectl (for diff/apply commands)
 - Helm (for Helm chart rendering)
 - mise (recommended for task management)
@@ -201,10 +205,10 @@ mise run fmt              # or: cargo fmt --all && cargo clippy --workspace --al
 mise run lint             # or: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 # Run tests
-mise run test             # or: cargo test --workspace --all-features
+mise run test             # or: cargo test --workspace --features nyl/test-clock,nyl/test-kinds
 
 # Pre-commit checks (REQUIRED)
-mise run pre-commit       # Runs: fmt-check, lint, test
+mise run pre-commit       # Runs fmt-check, lint, test and python-check
 
 # Build release binary
 mise run build            # or: cargo build --release -p nyl
@@ -222,8 +226,8 @@ mise run docs-rustdoc     # Generate API docs
 
 ### Commit Guidelines
 
-1. **Formatting and linting MUST pass before committing or creating PRs.** Run `cargo fmt --all` and `cargo clippy --workspace --all-targets -- -D warnings` (or `mise run fmt` and `mise run lint`) and fix all issues before committing. CI will reject PRs that fail these checks.
-2. **Always run `mise pre-commit` before committing** (runs fmt-check, lint, and tests)
+1. **Formatting and linting MUST pass before committing or creating PRs.** Run `cargo fmt --all` and `cargo clippy --workspace --all-targets --all-features -- -D warnings` (or `mise run fmt` and `mise run lint`) and fix all issues before committing. CI will reject PRs that fail these checks.
+2. **Always run `mise pre-commit` before committing** (runs fmt-check, lint, test and python-check)
 3. Commit at regular intervals with descriptive messages
 4. Ensure all tests pass
 5. Update the user documentation in the same change as any user-visible behavior
@@ -425,32 +429,17 @@ fn test_operation() -> Result<()> {
 
 ### Module Organization
 
-`crates/nyl-core/src/` holds `resources/`, `orchestration/` (identifiers, state
-documents, the driver interface, and ports), `bindings`, `constants`, `digest`,
-`json_pointer`, `local_path`, and `settings`. `crates/nyl-render/src/` holds the rest, and
-`nyl/src/cli/` the command line:
-
-```
-src/
-├── cli/          # Command-line interface (clap)
-├── config/       # Configuration loading and validation
-├── template/     # Template engine (MiniJinja wrapper)
-├── generator/    # Manifest generation pipeline
-├── kubernetes/   # Kubernetes client (kube-rs)
-├── resources/    # Kubernetes rendering and GitOps resources and their catalogue
-├── git/          # Git repository management
-├── gitops/       # Kubernetes GitOps discovery, compilation, layout, and ownership
-├── helm/         # Helm chart processing
-├── components/   # Component discovery and registry
-├── secrets/      # Secrets provider framework
-└── util/         # Shared utilities
-```
+Use the [workspace map](#repository-structure) to find the owning crate.
+The rendering pipeline lives in `crates/nyl-render/src/render/`, with
+configuration in `config/`, Kubernetes client and lifecycle operations in
+`kubernetes/`, and publication in `gitops/`. The CLI wires commands in
+`nyl/src/cli/` and orchestration services in `nyl/src/orchestration/`.
 
 ### Kubernetes GitOps invariants
 
-- Cluster and Release use `k8s.nyl/v1`; Argo CD control resources
+- Cluster and Release use `k8s.nyl/v1`. Argo CD control resources
   (DeploymentTarget, ArgoCDInstance, ApplicationGroup, AppProjectDefinition) use
-  `k8s.gitops.nyl/v1`; shared GitRepository resources use `gitops.nyl/v1`. They have a static `apiVersion`, `kind`, and `metadata.name` envelope.
+  `k8s.gitops.nyl/v1`. Shared GitRepository resources use `gitops.nyl/v1`. They have a static `apiVersion`, `kind`, and `metadata.name` envelope.
 - Nyl's labels, annotations, and Secret types use the `.nyl` API group of the
   layer that owns them (`k8s.nyl/`, `k8s.gitops.nyl/`), never another domain;
   the reserved `.nyl` suffix is deliberate. Keys are defined in
@@ -606,7 +595,7 @@ src/
 - Corrupt, incomplete, or unavailable cache state is a cache miss. It must not
   change output semantics or turn a valid uncached render into a failure.
 
-See `BENCHMARKS.md` for detailed performance analysis.
+See `nyl/BENCHMARKS.md` for detailed performance analysis.
 
 ## Documentation
 
@@ -706,7 +695,8 @@ mise run docs-rustdoc      # Opens in browser
 ## CI/CD Pipelines
 
 ### Workflows
-- **ci.yaml:** Unified CI for quality checks, cross-platform tests, image/chart packaging, and develop integration tests
+- **ci.yaml:** Unified CI for quality checks, cross-platform tests, image packaging, and develop integration tests
+- **python.yaml:** Test and package the Python client, then publish tagged releases to PyPI
 - **docs.yaml:** Deploy documentation to GitHub Pages
 - **release.yml:** Binary releases with cargo-dist
 
