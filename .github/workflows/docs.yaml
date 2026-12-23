@@ -5,7 +5,7 @@ on:
   push:
     branches: [develop]
     paths:
-      - "nyl/book/**"
+      - "docs/**"
       - ".github/workflows/docs.yaml"
   pull_request:
     types: [opened, reopened, synchronize, closed]
@@ -39,21 +39,21 @@ jobs:
           # Astro requires a newer Node 22 patch release than the runner's cached one.
           check-latest: true
           cache: npm
-          cache-dependency-path: nyl/book/package-lock.json
+          cache-dependency-path: docs/package-lock.json
 
       - name: Install dependencies
         run: npm ci
-        working-directory: nyl/book
+        working-directory: docs
 
-      - name: Build book
+      - name: Build documentation
         run: npm run build
-        working-directory: nyl/book
+        working-directory: docs
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: docs-site
-          path: nyl/book/dist
+          path: docs/dist
           if-no-files-found: error
 
   deploy-production:

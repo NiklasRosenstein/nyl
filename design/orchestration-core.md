@@ -109,7 +109,7 @@ spec:
   a branch prefix such as `refs/heads/nyl-run/` suits hosts that reject custom
   refs. Changing it goes through `nyl state move` (see
   [Initialization and moves](#initialization-and-moves)). Hosts verified with
-  both prefixes are listed in [Git host compatibility](../nyl/book/src/content/docs/orchestration/environments-and-state.md#git-host-compatibility).
+  both prefixes are listed in [Git host compatibility](../docs/src/content/docs/orchestration/environments-and-state.md#git-host-compatibility).
 - Validation checks every configured state ref, and the coordination refs each
   environment implies, for names that Git cannot hold together, such as a
   shared state branch `nyl/previews` and an environment named `previews` whose
@@ -1538,7 +1538,7 @@ Git. Both recovery policies are `Converge`; `inspect` stays unsupported.
 #### Applying
 
 `nyl apply` and the driver share one implementation in `nyl-render`. Today its
-mechanics live in the CLI (`nyl/src/cli/commands/apply.rs`: the release
+mechanics live in the CLI (`crates/nyl-cli/src/cli/commands/apply.rs`: the release
 recorder, the batched apply, pruning, the purge of `release delete`), which
 the driver cannot call and which the architecture says should hold no business
 rule. They move to `nyl_render::kubernetes::lifecycle`, and the CLI keeps
@@ -5296,7 +5296,7 @@ reconciliation export has unit jobs for the remaining units and a lifecycle job
 for `database`; without `--allow-teardown` that job leaves it
 `pending-teardown`, exit 2, and with it the unit is torn down. Deselecting
 every unit still exports a lifecycle node naming all of them.
-([`ci-lifecycle`](../nyl/tests/scenarios/walkthroughs/ci-lifecycle/scenario.yaml))
+([`ci-lifecycle`](../crates/nyl-cli/tests/scenarios/walkthroughs/ci-lifecycle/scenario.yaml))
 
 **CI admission and retries (M8).** Deployment A's jobs finish, B is admitted
 and deploys, and a worker from A is retried: it reports superseded, executing
@@ -5304,7 +5304,7 @@ and writing nothing. Re-dispatching A is refused as a rollback, while
 re-dispatching B returns B. A hold and resume in between leave B current. An
 authorized rollback admits C at A's source, which then reconciles. These are
 shared core admission scenarios, executed by every CI adapter's conformance
-suite. ([`ci-admission`](../nyl/tests/scenarios/walkthroughs/ci-admission/scenario.yaml))
+suite. ([`ci-admission`](../crates/nyl-cli/tests/scenarios/walkthroughs/ci-admission/scenario.yaml))
 
 **Separate CI unit jobs (M3 foundation, M8 adapter).** Starting without receipts,
 the `database` job is blocked and executes nothing. Separate jobs for `network`
@@ -5313,10 +5313,10 @@ and `web-image` record their results under the normal environment lease. A fresh
 both producers. Retrying `database` executes nothing. Every invocation resolves
 the full ownership set, and existing competing-run and recovery rules still
 apply; these jobs are separate runs, not one distributed transaction.
-([`unit-jobs`](../nyl/tests/scenarios/walkthroughs/unit-jobs/scenario.yaml))
+([`unit-jobs`](../crates/nyl-cli/tests/scenarios/walkthroughs/unit-jobs/scenario.yaml))
 
 Each walkthrough is an executable scenario under
-[`nyl/tests/scenarios/walkthroughs/`](../nyl/tests/scenarios/walkthroughs/),
+[`crates/nyl-cli/tests/scenarios/walkthroughs/`](../crates/nyl-cli/tests/scenarios/walkthroughs/),
 in the format the [reference scenarios](reference-scenarios.md#scenario-files)
 define. A change to a rule a walkthrough uses changes its scenario in the same
 change. They use one environment, `dev`, with `network` and `database`
@@ -5334,7 +5334,7 @@ resolved spec and provenance citing the run. `kubernetes` runs in wave 3. The
 run ends with one desired and one observed commit whose summary lists all four
 units as `executed`, and exits 0. A second `reconcile` executes nothing,
 writes no transition commit, and exits 0.
-([`dependency-wave`](../nyl/tests/scenarios/walkthroughs/dependency-wave/scenario.yaml))
+([`dependency-wave`](../crates/nyl-cli/tests/scenarios/walkthroughs/dependency-wave/scenario.yaml))
 
 **Unavailable upstream output.** `web-image` fails in wave 1 with a retryable
 `tool-error`. `database` is unaffected and runs in wave 2. `kubernetes` stays
@@ -5348,7 +5348,7 @@ document, retries `web-image` because its failure is retryable, and, once the
 new receipt is checkpointed, re-resolves `kubernetes` in a later wave of the
 same run, which then executes it. It exits 0. Preview values never become
 inputs: `kubernetes` executes only against a current receipt.
-([`unavailable-upstream-output`](../nyl/tests/scenarios/walkthroughs/unavailable-upstream-output/scenario.yaml))
+([`unavailable-upstream-output`](../crates/nyl-cli/tests/scenarios/walkthroughs/unavailable-upstream-output/scenario.yaml))
 
 **Effects without a receipt.** A runner has checkpointed `network`, applies
 OpenTofu for `database`, and dies before checkpointing it. Its lease and run
@@ -5365,7 +5365,7 @@ run then executes `kubernetes`. Its transition commit lists `network` and
 `web-image` under `imported` and `database` under `recovered`, and it exits 0. Nothing is
 assumed from the missing checkpoint. No unit is left `uncertain`, so the run
 deletes the dead run's run ref instead of retiring it to an evidence ref.
-([`effects-without-receipt`](../nyl/tests/scenarios/walkthroughs/effects-without-receipt/scenario.yaml))
+([`effects-without-receipt`](../crates/nyl-cli/tests/scenarios/walkthroughs/effects-without-receipt/scenario.yaml))
 
 **Competing runners.** Two CI jobs reconcile `dev` at once. One creates the
 lease ref with compare-and-swap; the other finds it held, reports the holder's
@@ -5387,7 +5387,7 @@ one observed commit list `web-image` under `recovered` and the break under
 `leaseBroken`, the run ref is consumed, and no run record of its own is
 written; it exits 0. The next `reconcile` starts at once, converges
 `web-image` under its recovery policy, and executes `kubernetes`.
-([`competing-runners`](../nyl/tests/scenarios/walkthroughs/competing-runners/scenario.yaml))
+([`competing-runners`](../crates/nyl-cli/tests/scenarios/walkthroughs/competing-runners/scenario.yaml))
 
 **Promotion with stale source evidence.** Dev's run R1 at source commit S1
 recorded receipts for every unit. A later run R2 at S2 changed `web-image`,
@@ -5414,7 +5414,7 @@ have every required attestation passing for it, such as dev's
 environment-wide `qa`; when no recorded state reaches the level, `nyl
 promote` writes nothing, names what lacks evidence in the newest state
 (`qa`), and exits 2 with `NYL-PROMOTE-NO-EVIDENCE`. The walkthrough runs from M6.
-([`stale-promotion-evidence`](../nyl/tests/scenarios/walkthroughs/stale-promotion-evidence/scenario.yaml))
+([`stale-promotion-evidence`](../crates/nyl-cli/tests/scenarios/walkthroughs/stale-promotion-evidence/scenario.yaml))
 
 **Value-only promotion (M6).** Dev publishes two Releases, `web` and `api`,
 through `kubernetes` with `observe: {}`. `dev-to-staging` promotes only
@@ -5434,7 +5434,7 @@ attestations that no longer describe what runs; with
 recorded for it. Once `api` runs R2 too, both paths promote R2. An
 Application that runs no publication of dev (`unmatched`) or is `Degraded`
 blocks the value-only path as well. The walkthrough runs from M6.
-([`value-only-promotion`](../nyl/tests/scenarios/walkthroughs/value-only-promotion/scenario.yaml))
+([`value-only-promotion`](../crates/nyl-cli/tests/scenarios/walkthroughs/value-only-promotion/scenario.yaml))
 
 **A promotion recorded in source (M6).** Prod's `source.promotion` sets
 `record: source`, so `nyl promote dev-to-prod` writes the PromotionRecord into
@@ -5445,7 +5445,7 @@ made before it reads the sequence-1 block, refuses with
 `NYL-PROMOTION-SEQUENCE-OLDER`, writes nothing, and names `nyl promote
 dev-to-prod --revision`; the rollback is that new promotion, with sequence 3.
 The walkthrough runs from M6.
-([`promotion-record-source`](../nyl/tests/scenarios/walkthroughs/promotion-record-source/scenario.yaml))
+([`promotion-record-source`](../crates/nyl-cli/tests/scenarios/walkthroughs/promotion-record-source/scenario.yaml))
 
 **Deletion.** `cache` and its only consumer `worker` are removed from source;
 `cache` has a teardown step and therefore the default `Teardown` policy,
@@ -5462,7 +5462,7 @@ exits 0. Restoring both afterwards starts a new `cache` incarnation with a new
 uid and the same endpoint, so `worker` adopts its tombstone and stays current:
 its execution key is unchanged, and producer identity never makes a receipt
 stale; exit 0.
-([`deletion`](../nyl/tests/scenarios/walkthroughs/deletion/scenario.yaml))
+([`deletion`](../crates/nyl-cli/tests/scenarios/walkthroughs/deletion/scenario.yaml))
 
 **Decommissioning.** `nyl teardown --unit cache` of a unit still in source
 replaces it: the next `reconcile` creates a new incarnation, and `worker`,
@@ -5479,7 +5479,7 @@ down, releases the kinds without teardown and the declared `Retain` units,
 and leaves the deleted marker, so the next `reconcile` and a plain `state
 init` fail with `NYL-STATE-DELETED`, while an environment sharing the refs
 under another `path` is untouched, and `state init --fresh` starts over.
-([`decommission`](../nyl/tests/scenarios/walkthroughs/decommission/scenario.yaml))
+([`decommission`](../crates/nyl-cli/tests/scenarios/walkthroughs/decommission/scenario.yaml))
 
 **Holds on uncertain units.** A run dies after `producer`'s effect and before
 its checkpoint; the next run leaves `producer` `uncertain` and `consumer`
@@ -5492,7 +5492,7 @@ next run executes both. A unit never reconciled is held with a marker without
 a uid, which runs exclude until `resume`. A hold sent while a reconcile is
 executing is delivered to that run (`NYL-HOLD-DELIVERED`, exit 0), which
 starts no held unit and writes the hold in its own commit.
-([`held-uncertain`](../nyl/tests/scenarios/walkthroughs/held-uncertain/scenario.yaml))
+([`held-uncertain`](../crates/nyl-cli/tests/scenarios/walkthroughs/held-uncertain/scenario.yaml))
 
 **Drift repair.** Something outside Nyl changes the resources of an
 idempotent Command and of one that is not. `detect-drift` records both as drifted,
@@ -5508,7 +5508,7 @@ reports the other `awaiting-approval`, and records the other's drift in the same
 transition commit, so `status` shows it `drifted` with no `detect-drift` in
 between; a local run with `--approve` repairs it, and a reconcile without the
 flag detects nothing.
-([`drift`](../nyl/tests/scenarios/walkthroughs/drift/scenario.yaml))
+([`drift`](../crates/nyl-cli/tests/scenarios/walkthroughs/drift/scenario.yaml))
 
 **Observed value (M5).** The `kubernetes` publication with `observe: {}`
 declares the observed value `ingressIp` from its ingress Service, and the
@@ -5527,7 +5527,7 @@ observer cannot read keeps the recorded value, warns
 change with `observationWait: 10m`, a single run publishes, finds `ingressIp`
 `pending` for the new receipt, and polls until the address is observed
 again; it is unchanged, so `dns` stays `current`.
-([`observed-value`](../nyl/tests/scenarios/walkthroughs/observed-value/scenario.yaml))
+([`observed-value`](../crates/nyl-cli/tests/scenarios/walkthroughs/observed-value/scenario.yaml))
 
 **Attested evidence (M5).** `service` declares the attestation `healthy` and
 attests it when `nyl attest` runs its `attest` step; `smoke` has
@@ -5543,7 +5543,7 @@ passing `attest`, the next reconcile executes both and not `service`. When
 longer counts: both are blocked again until `attest` records a pass for the new
 receipt, after which they are `current` without executing, because their own
 inputs did not change.
-([`attested-evidence`](../nyl/tests/scenarios/walkthroughs/attested-evidence/scenario.yaml))
+([`attested-evidence`](../crates/nyl-cli/tests/scenarios/walkthroughs/attested-evidence/scenario.yaml))
 
 **A publication that waits for health.** `kubernetes` declares
 `observe: {waitHealthy: {timeout: 5m}}` and its rollout does not finish in time.
@@ -5553,7 +5553,7 @@ applied but cannot say it is healthy, and the run exits 3. The next reconcile
 executes only `kubernetes`, which converges, records its receipt with the
 `accepted` and `healthy` attestations the wait found, and leaves the rest
 `current`.
-([`health-wait`](../nyl/tests/scenarios/walkthroughs/health-wait/scenario.yaml))
+([`health-wait`](../crates/nyl-cli/tests/scenarios/walkthroughs/health-wait/scenario.yaml))
 
 **Preview expiry.** Instance `pr-123` of template `preview` (`ttl: 7d`,
 `allowTeardown: true`) was last reconciled with `reconcile -e pr-123` eight days

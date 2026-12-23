@@ -70,7 +70,7 @@ impl World {
             &["init", "--quiet", "--bare", "--initial-branch=main", "project.git"],
         );
         git(world.root.path(), &["clone", "--quiet", &world.project_url(), "work"]);
-        let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../nyl/tests/scenarios/walkthroughs/_project");
+        let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../nyl-cli/tests/scenarios/walkthroughs/_project");
         world.copy_into_work(&project);
         git(&world.work(), &["add", "--all"]);
         git(&world.work(), &["commit", "--quiet", "--message", "Initial project"]);

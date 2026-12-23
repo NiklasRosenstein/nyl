@@ -42,11 +42,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/develop' }}
 
       - name: Format check
-        working-directory: nyl
         run: cargo fmt --all -- --check
 
       - name: Clippy
-        working-directory: nyl
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
       - name: Install cargo-binstall
@@ -75,7 +73,7 @@ jobs:
           node-version: "22"
 
       - name: Run Renovate matcher tests
-        run: bash scripts/test-renovate-matchers.sh
+        run: bash tests/renovate/run.sh
 
   test-matrix:
     name: Test (${{ matrix.os }})
@@ -187,8 +185,7 @@ jobs:
           $bin >> $env:GITHUB_PATH
 
       - name: Run tests
-        working-directory: nyl
-        run: cargo test --workspace --features nyl/test-clock,nyl/test-kinds
+        run: cargo test --workspace --features nyl-cli/test-clock,nyl-cli/test-kinds
 
       - name: Install pinned Kyverno
         if: runner.os == 'Linux'
@@ -198,7 +195,7 @@ jobs:
 
       - name: Run Kyverno integration tests
         if: runner.os == 'Linux'
-        run: "cargo test -p nyl --features test-clock,test-kinds --test cli -- kyverno_test:: --ignored"
+        run: "cargo test -p nyl-cli --features test-clock,test-kinds --test cli -- kyverno_test:: --ignored"
 
   native-tools:
     name: Native tools (M4)
@@ -243,7 +240,7 @@ jobs:
       - name: Run required native driver and binary scenarios
         run: |
           cargo test -p nyl-units --features native-tests --test terraform_native_test
-          cargo test -p nyl --features tier2 --test native_tools_test --test scenario_harness_test
+          cargo test -p nyl-cli --features tier2 --test native_tools_test --test scenario_harness_test
 
   build-linux-musl:
     name: Build Linux musl binaries
@@ -430,9 +427,7 @@ jobs:
           kubectl get nodes
 
       - name: Run kind filtering and append-release test
-        run: |
-          cd integrationtests
-          ./test-kind-filtering-append-release.sh
+        run: tests/minikube/test-kind-filtering-append-release.sh
 
       - name: Debug on failure
         if: failure()

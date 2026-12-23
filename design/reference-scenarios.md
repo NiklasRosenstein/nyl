@@ -47,7 +47,7 @@ Everything lives in one per-test temporary directory, as the existing
 ### Tiers
 
 The same scenario files run in two tiers. M3's executable platform slice is
-`nyl/tests/scenarios/reference/platform/scenario.yaml`: dependency waves,
+`crates/nyl-cli/tests/scenarios/reference/platform/scenario.yaml`: dependency waves,
 output inspection, no-op repetition, isolated source changes, selector mistakes
 and restoration, and decommissioning through a manually confirmed publication
 teardown that preserves an operator-owned file. M4 runs its image and
@@ -62,8 +62,8 @@ value sources.
 Run the harness from the repository root:
 
 ```sh
-cargo test -p nyl --test scenario_harness_test
-cargo test -p nyl --features tier2 --test scenario_harness_test
+cargo test -p nyl-cli --test scenario_harness_test
+cargo test -p nyl-cli --features tier2 --test scenario_harness_test
 ```
 
 Tier 2 enables `test-clock` and registers no fake kinds: image, infrastructure,
@@ -92,12 +92,12 @@ The tiers are:
   fails the test instead of skipping it, so a passing tier 2 always ran. A dedicated CI job with the
   tools installed (OpenTofu 1.13.2, Terraform 1.9.8, Helm, Docker with Buildx, and
   `registry:2` pulled before the tests) runs the native driver tests and
-  `cargo test -p nyl --features tier2 --test native_tools_test --test scenario_harness_test`, and is required
+  `cargo test -p nyl-cli --features tier2 --test native_tools_test --test scenario_harness_test`, and is required
   for merging from M4 on. The two-tier scenarios need nothing else: Argo CD is
   never read in tier 2, because the scenarios that observe it script their
   observer and run in tier 1 only, and a publication in `publish` mode reads
   nothing from a cluster. The normal operating-system matrix runs
-  `--features nyl/test-clock,nyl/test-kinds` without native tools, while lint
+  `--features nyl-cli/test-clock,nyl-cli/test-kinds` without native tools, while lint
   still compiles all features. Tests never read environment variables to decide
   whether to run.
 
@@ -161,13 +161,13 @@ global clock.
 
 ### Scenario files
 
-Scenarios live under `nyl/tests/scenarios/`, one directory each:
+Scenarios live under `crates/nyl-cli/tests/scenarios/`, one directory each:
 `reference/<name>/` for the whole workflows below, `walkthroughs/<name>/`
 for the [orchestration core walkthroughs](orchestration-core.md#walkthroughs)
 and the other contract walkthroughs, `recovery/<name>/` for the
 [crash-injection scenarios](#crash-injection), and `examples/<name>/` for the
 projects the documentation's guides present, such as the
-[end-to-end example](../nyl/book/src/content/docs/orchestration/end-to-end-example.md),
+[end-to-end example](../docs/src/content/docs/orchestration/end-to-end-example.md),
 whose commands run here in both tiers so the guide cannot drift from the product.
 
 ```text

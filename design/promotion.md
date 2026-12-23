@@ -183,7 +183,7 @@ promotion would.
 
 The [stale source evidence walkthrough](orchestration-core.md#walkthroughs)
 is an executable scenario,
-[`stale-promotion-evidence`](../nyl/tests/scenarios/walkthroughs/stale-promotion-evidence/scenario.yaml).
+[`stale-promotion-evidence`](../crates/nyl-cli/tests/scenarios/walkthroughs/stale-promotion-evidence/scenario.yaml).
 
 ## Promotion paths
 

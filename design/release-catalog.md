@@ -95,7 +95,7 @@ spec:
 the other documents of the Release's own file.
 
 - Each entry is a glob under the
-  [local path rule](../nyl/book/src/content/docs/reference/configuration.md#local-paths):
+  [local path rule](../docs/src/content/docs/reference/configuration.md#local-paths):
   relative to the directory containing `nyl.toml`, with leading `..`
   allowed, or rooted at the Git worktree with a leading `/`. A match never
   leaves the worktree or traverses a symbolic link.
