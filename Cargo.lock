@@ -2033,7 +2033,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "nyl"
+name = "nyl-cli"
 version = "0.8.0"
 dependencies = [
  "assert_cmd",

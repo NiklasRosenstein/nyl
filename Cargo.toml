@@ -1,6 +1,6 @@
 [workspace]
 members = [
-    "nyl",
+    "crates/nyl-cli",
     "crates/nyl-core",
     "crates/nyl-units",
     "crates/nyl-git",

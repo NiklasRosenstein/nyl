@@ -20,59 +20,50 @@ uv = "0.13.8"
 # Primary Rust tasks (run from repository root)
 [tasks.fmt]
 description = "Format Rust code"
-dir = "nyl"
 run = "cargo fmt --all && cargo clippy --workspace --all-targets --fix --allow-dirty"
 
 [tasks.fmt-check]
 description = "Check Rust formatting"
-dir = "nyl"
 run = "cargo fmt --all --check"
 
 [tasks.lint]
 description = "Run Rust clippy"
-dir = "nyl"
-run = "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-../target/test} cargo clippy --workspace --all-targets --all-features -- -D warnings"
+run = "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo clippy --workspace --all-targets --all-features -- -D warnings"
 
 [tasks.test]
 description = "Run Rust tests"
-dir = "nyl"
-run = "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-../target/test} cargo test --workspace --features nyl/test-clock,nyl/test-kinds"
+run = "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo test --workspace --features nyl-cli/test-clock,nyl-cli/test-kinds"
 
 [tasks.test-verbose]
 description = "Run Rust tests with output"
-dir = "nyl"
-run = "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-../target/test} cargo test --workspace --features nyl/test-clock,nyl/test-kinds -- --nocapture"
+run = "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo test --workspace --features nyl-cli/test-clock,nyl-cli/test-kinds -- --nocapture"
 
 [tasks.bench]
 description = "Run Rust benchmarks"
-dir = "nyl"
-run = "cargo bench"
+run = "cargo bench -p nyl-cli"
 
 [tasks.build]
 description = "Build Rust release binary"
-dir = "nyl"
-run = "cargo build --release"
+run = "cargo build -p nyl-cli --release"
 
 [tasks.e2e]
 description = "Run the cluster E2E suite (needs docker, kind, kubectl, and OpenTofu)"
 run = [
-  "cargo build -p nyl -p nyl-e2e",
+  "cargo build -p nyl-cli -p nyl-e2e",
   "target/debug/nyl-e2e run --variant ${E2E_VARIANT:-all} --nyl target/debug/nyl",
 ]
 
 [tasks.build-dist]
 description = "Build with dist profile"
-dir = "nyl"
-run = "cargo build --profile dist"
+run = "cargo build -p nyl-cli --profile dist"
 
 [tasks.check-all]
 description = "Run all checks"
 depends = ["python-check"]
-dir = "nyl"
 run = [
   "cargo fmt --all --check",
-  "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-../target/test} cargo clippy --workspace --all-targets --all-features -- -D warnings",
-  "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-../target/test} cargo test --workspace --features nyl/test-clock,nyl/test-kinds",
+  "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo clippy --workspace --all-targets --all-features -- -D warnings",
+  "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo test --workspace --features nyl-cli/test-clock,nyl-cli/test-kinds",
 ]
 
 [tasks.pre-commit]
@@ -113,7 +104,6 @@ run = ["uv run --no-sync python scripts/version.py --check", "uv build --no-sour
 
 [tasks.coverage]
 description = "Generate coverage report"
-dir = "nyl"
 run = "cargo tarpaulin --workspace --out Html --output-dir coverage"
 
 [tasks.security-audit]
@@ -123,50 +113,49 @@ run = "cargo audit"
 
 [tasks.dist-init]
 description = "Initialize cargo-dist"
-dir = "nyl"
 run = "dist init"
 
 [tasks.dist-build]
 description = "Build release artifacts"
-dir = "nyl"
 run = "dist build"
 
 [tasks.dist-plan]
 description = "Show dist plan"
-dir = "nyl"
 run = "dist plan"
 
 [tasks.docs-build]
 description = "Build documentation site"
-dir = "nyl/book"
+dir = "docs"
 run = "npm run build"
 
 [tasks.docs-serve]
 description = "Serve documentation site"
-dir = "nyl/book"
+dir = "docs"
 run = "npm run dev"
 
 [tasks.docs-rustdoc]
 description = "Generate API docs"
-dir = "nyl"
 run = "cargo doc --workspace --no-deps --open"
 
 [tasks.clean]
 description = "Clean build artifacts"
-dir = "nyl"
 run = "cargo clean"
+
+[tasks.test-minikube]
+description = "Run integration tests against a dedicated Minikube cluster"
+run = "bash tests/minikube/run-all.sh"
 
 [tasks.test-renovate-matchers]
 description = "Validate Renovate custom regex matchers against fixtures"
-run = "bash scripts/test-renovate-matchers.sh"
+run = "bash tests/renovate/run.sh"
 
 [tasks.test-kyverno]
 description = "Run the Kyverno CLI integration tests"
-run = "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo test -p nyl --features test-clock,test-kinds --test cli -- kyverno_test:: --ignored"
+run = "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo test -p nyl-cli --features test-clock,test-kinds --test cli -- kyverno_test:: --ignored"
 
 [tasks.test-native]
 description = "Run required native infrastructure, image, and binary acceptance tests"
 run = [
   "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo test -p nyl-units --features native-tests --test terraform_native_test",
-  "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo test -p nyl --features tier2 --test native_tools_test --test scenario_harness_test",
+  "CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-target/test} cargo test -p nyl-cli --features tier2 --test native_tools_test --test scenario_harness_test",
 ]

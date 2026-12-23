@@ -6,7 +6,7 @@
 
 # Rust
 /target/
-/nyl/coverage/
+/coverage/
 **/*.rs.bk
 *.pdb
 

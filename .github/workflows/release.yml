@@ -266,6 +266,18 @@ jobs:
         run: |
           # Remove the granular manifests
           rm -f artifacts/*-dist-manifest.json
+      - name: Preserve existing Nyl download URLs
+        working-directory: artifacts
+        shell: bash
+        run: |
+          # dist uses the Cargo package name, but existing installs use nyl-* URLs.
+          cp nyl-cli-installer.sh nyl-installer.sh
+          for checksum in nyl-cli-*.sha256; do
+            archive=${checksum%.sha256}
+            alias_name=nyl-${archive#nyl-cli-}
+            cp "$archive" "$alias_name"
+            sha256sum "$alias_name" | tee "$alias_name.sha256" >> sha256.sum
+          done
       - name: Create GitHub Release
         env:
           PRERELEASE_FLAG: "${{ fromJson(steps.host.outputs.manifest).announcement_is_prerelease && '--prerelease' || '' }}"

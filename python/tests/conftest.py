@@ -11,7 +11,14 @@ def cli() -> Path:
     executable = os.environ.get("NYL_TEST_EXECUTABLE")
     if executable is None:
         build = subprocess.run(
-            ["cargo", "build", "--locked", "-p", "nyl", "--message-format=json-render-diagnostics"],
+            [
+                "cargo",
+                "build",
+                "--locked",
+                "-p",
+                "nyl-cli",
+                "--message-format=json-render-diagnostics",
+            ],
             cwd=Path(__file__).resolve().parents[1],
             stdout=subprocess.PIPE,
             encoding="utf-8",

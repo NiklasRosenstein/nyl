@@ -40,7 +40,7 @@ Test components locally before pushing tags:
 
 ```bash
 # 1. Verify binary builds
-cargo build --release -p nyl
+cargo build --release -p nyl-cli
 
 # 2. Check dist plan
 cargo install cargo-dist
@@ -75,9 +75,10 @@ Before creating a real release, verify:
 - [ ] Workspace version updated in the root `Cargo.toml` (`scripts/release.sh` does this)
 - [ ] `.changelog/_unreleased.toml` lists the release's changes (`scripts/release.sh` renames it to `.changelog/<version>.toml`)
 - [ ] Documentation builds: `mise run docs-build`
-- [ ] `dist plan` lists the `nyl` binary
+- [ ] `dist plan` lists the `nyl` binary for the `nyl-cli` package
 - [ ] Test with prerelease tag (e.g., `v0.1.0-rc.1`)
-- [ ] Verify GitHub release artifacts are correct
+- [ ] Verify that the GitHub release includes the `nyl-cli-*` archives and installer
+      and their `nyl-*` aliases. Check both sets of archives with `sha256sum -c sha256.sum`.
 - [ ] Verify binary sizes are acceptable (<20MB)
 
 ## Workflow Behavior
@@ -105,7 +106,7 @@ scripts/release.sh 0.1.0
 **Cause**: The workspace packages set `publish = false`, which cargo-dist
 treats as "do not distribute" unless the package opts in.
 
-**Fix**: Keep `[package.metadata.dist] dist = true` in `nyl/Cargo.toml`.
+**Fix**: Keep `[package.metadata.dist] dist = true` in `crates/nyl-cli/Cargo.toml`.
 
 ## Recommended Release Process
 

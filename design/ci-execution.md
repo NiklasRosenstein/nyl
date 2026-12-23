@@ -408,11 +408,11 @@ scenarios are accepted, only the separate-invocation backend is supported.
 ## Acceptance scenarios
 
 M3 establishes a graph without effects and proves unit-scoped execution in the
-[unit-jobs walkthrough](../nyl/tests/scenarios/walkthroughs/unit-jobs/scenario.yaml).
+[unit-jobs walkthrough](../crates/nyl-cli/tests/scenarios/walkthroughs/unit-jobs/scenario.yaml).
 M8 extends the scenario harness with export/artifact and job-result assertions:
 
-The [admission](../nyl/tests/scenarios/walkthroughs/ci-admission/scenario.yaml)
-and [lifecycle](../nyl/tests/scenarios/walkthroughs/ci-lifecycle/scenario.yaml)
+The [admission](../crates/nyl-cli/tests/scenarios/walkthroughs/ci-admission/scenario.yaml)
+and [lifecycle](../crates/nyl-cli/tests/scenarios/walkthroughs/ci-lifecycle/scenario.yaml)
 walkthroughs use the provider-neutral M8 harness operations defined in the
 [scenario format](reference-scenarios.md#m8-ci-conformance-steps).
 

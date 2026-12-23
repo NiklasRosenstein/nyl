@@ -1,4 +1,0 @@
-[project]
-components_search_paths = ["components"]
-helm_chart_search_paths = ["."]
-gitops_scaffold_path = "config"

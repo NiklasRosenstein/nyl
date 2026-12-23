@@ -2,7 +2,7 @@
 
 This directory contains examples of using the HelmChart shortcut syntax for deploying Helm charts with minimal configuration.
 
-For full documentation on the shortcut feature, see the [HelmChart Shortcuts](../../nyl/book/src/content/docs/kubernetes-rendering/components/remote-shortcuts-and-aliases.md) documentation.
+For full documentation on the shortcut feature, see the [HelmChart Shortcuts](../../docs/src/content/docs/kubernetes-rendering/components/remote-shortcuts-and-aliases.md) documentation.
 
 ## Examples
 

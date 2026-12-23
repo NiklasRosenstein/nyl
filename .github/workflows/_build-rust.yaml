@@ -33,10 +33,6 @@ env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
 
-defaults:
-  run:
-    working-directory: nyl
-
 jobs:
   build:
     name: Build (${{ matrix.target }})
@@ -91,18 +87,18 @@ jobs:
       # Build binary using cross for aarch64-musl
       - name: Build release binary (cross)
         if: matrix.target == 'aarch64-unknown-linux-musl'
-        run: cross build --profile ${{ inputs.profile }} --target ${{ matrix.target }}
+        run: cross build -p nyl-cli --profile ${{ inputs.profile }} --target ${{ matrix.target }}
 
       # Build binary using standard cargo for all other targets
       - name: Build release binary
         if: matrix.target != 'aarch64-unknown-linux-musl'
-        run: cargo build --profile ${{ inputs.profile }} --target ${{ matrix.target }}
+        run: cargo build -p nyl-cli --profile ${{ inputs.profile }} --target ${{ matrix.target }}
 
       # Verify static linking for musl targets used in the CI image.
       - name: Verify static linking (musl)
         if: contains(matrix.target, 'musl')
         run: |
-          binary="../target/${{ matrix.target }}/${{ inputs.profile }}/nyl"
+          binary="target/${{ matrix.target }}/${{ inputs.profile }}/nyl"
           file_output=$(file "$binary")
           echo "Binary info: $file_output"
           if echo "$file_output" | grep -q "static.*linked"; then

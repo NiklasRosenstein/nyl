@@ -1,11 +1,11 @@
-nyl/tests/fixtures/render-tree-without-inputs/** -text
+crates/nyl-cli/tests/fixtures/render-tree-without-inputs/** -text
 crates/nyl-core/tests/golden/** -text
 crates/nyl-state/tests/golden/** -text
 # Tests edit the scenario projects with exact multi-line matches, so check
 # them out with LF line endings on every platform, Windows included.
-nyl/tests/scenarios/** text eol=lf
+crates/nyl-cli/tests/scenarios/** text eol=lf
 # Vendored Helm dependencies are archives: never convert their bytes.
-nyl/tests/scenarios/**/*.tgz binary
+crates/nyl-cli/tests/scenarios/**/*.tgz binary
 # The e2e fixture is embedded into the nyl-e2e binary and its tests compare exact
 # text, so check it out with LF line endings on every platform.
 crates/nyl-e2e/fixture/** text eol=lf
