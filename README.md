@@ -24,7 +24,7 @@ Install with mise:
 
 ```toml
 [tools."github:NiklasRosenstein/nyl"]
-version = "0.4.1"
+version = "0.8.0"
 version_prefix = "v"
 ```
 
@@ -32,12 +32,15 @@ version_prefix = "v"
 mise install
 nyl init platform --minimal
 cd platform
-git init
-nyl create repository deploy --repo-url https://example.invalid/deploy.git
-nyl create cluster dev --context kind-kind
-nyl capture cluster dev
-nyl create target dev
-nyl render --target dev apps.yaml
+cat > apps.yaml <<'EOF'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hello
+data:
+  message: Hello from Nyl
+EOF
+nyl render apps.yaml
 ```
 
 ## Feature Examples
@@ -55,10 +58,11 @@ spec:
   image: nginx:1.25
 ```
 
-Render:
+From a checkout of this repository with Helm installed, run
 
 ```bash
-nyl render examples/components/manifests/nginx.yaml --kube-version 1.30.0 --kube-api-versions v1
+cd examples/components
+nyl render manifests/nginx.yaml --kube-version 1.30.0 --kube-api-versions v1
 ```
 
 ### RemoteManifest
@@ -86,16 +90,19 @@ render:
 
 ## Repository Layout
 
-- `nyl/`: main Rust crate and CLI
-- `docker/`: CI rendering image
-- `examples/`: runnable examples
+- `nyl/` contains the CLI, its integration tests and the [documentation site](nyl/book/).
+- [crates/](crates/) contains the Rust libraries and the cluster E2E suite.
+- [python/](python/) contains the Python client and Command SDK.
+- [docker/](docker/) builds the CI image.
+- [examples/](examples/) and [nyl/examples/](nyl/examples/) contain sample projects.
 
 ## Docs
 
-- Full docs: https://niklasrosenstein.github.io/nyl/
-- CLI and development details: [nyl/README.md](nyl/README.md)
-- Components guide: [nyl/book/src/content/docs/rendering/components/overview.md](nyl/book/src/content/docs/rendering/components/overview.md)
+- [Getting started](https://niklasrosenstein.github.io/nyl/start/getting-started/)
+- [CLI reference](https://niklasrosenstein.github.io/nyl/reference/cli/)
+- [Components guide](nyl/book/src/content/docs/kubernetes-rendering/components/overview.md)
+- [Development workflow](AGENTS.md#development-workflow)
 
 ## License
 
-MIT (see `LICENSE`).
+[MIT](LICENSE)

@@ -39,7 +39,6 @@ Nyl supports standard Kyverno policy CRDs:
 
 These policy types work with `kyverno apply` in offline mode:
 
-- **ClusterPolicy** (`kyverno.io/v1`) - Cluster-wide policies using traditional Kyverno format
 - **MutatingPolicy** (`policies.kyverno.io/v1`) - Namespace or cluster-scoped mutation policies
 - **ValidatingPolicy** (`policies.kyverno.io/v1`) - Namespace or cluster-scoped validation policies
 
@@ -139,31 +138,12 @@ spec:
       message: "All resources must have 'environment' and 'team' labels"
 ```
 
-### ClusterPolicy (Traditional Format)
+### Migrating ClusterPolicy
 
-Using the older `kyverno.io/v1` ClusterPolicy format:
-
-```yaml
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
-metadata:
-  name: add-default-network-policy
-  annotations:
-    k8s.nyl/apply-policy-scope: Global
-spec:
-  rules:
-    - name: add-network-policy-annotation
-      match:
-        any:
-          - resources:
-              kinds:
-                - Namespace
-      mutate:
-        patchStrategicMerge:
-          metadata:
-            annotations:
-              networking.policy: "default-deny"
-```
+Kyverno CLI 1.20 removed execution of legacy `kyverno.io/v1` policies.
+An annotated `ClusterPolicy` with Global scope fails during rendering.
+Use [Kyverno’s CEL migration guide](https://kyverno.io/docs/guides/migration-to-cel/)
+to convert the rules to `MutatingPolicy` or `ValidatingPolicy`.
 
 ### Service Load Balancer Configuration
 
@@ -300,8 +280,8 @@ Object{
 - **Kyverno CLI**: Must be installed and available in PATH
   ```bash
   # Install on Linux
-  curl -LO https://github.com/kyverno/kyverno/releases/download/v1.17.0/kyverno-cli_v1.17.0_linux_x86_64.tar.gz
-  tar -xzf kyverno-cli_v1.17.0_linux_x86_64.tar.gz
+  curl -LO https://github.com/kyverno/kyverno/releases/download/v1.20.0/kyverno-cli_v1.20.0_linux_x86_64.tar.gz
+  tar -xzf kyverno-cli_v1.20.0_linux_x86_64.tar.gz
   sudo mv kyverno /usr/local/bin/
 
   # Install on macOS

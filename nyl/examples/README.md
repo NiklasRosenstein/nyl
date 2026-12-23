@@ -15,7 +15,7 @@ target-specific values, a concrete Cluster, and multiple DeploymentTargets that
 share the Cluster while publishing to disjoint prefixes.
 
 ```bash
-cd examples/simple-app
+cd nyl/examples/simple-app
 nyl validate
 nyl render --target dev manifests/deployment.yaml
 nyl render --target prod manifests/deployment.yaml

@@ -3,10 +3,10 @@
 rust = "1.98.1"
 
 # Cargo extensions for development and release
-"cargo:cargo-dist" = "latest"
-"cargo:cargo-tarpaulin" = "latest"
-"cargo:cargo-deny" = "latest"
-"cargo:cargo-audit" = "latest"
+"cargo:cargo-dist" = "0.30.3"
+"cargo:cargo-tarpaulin" = "0.39.0"
+"cargo:cargo-deny" = "0.22.3"
+"cargo:cargo-audit" = "0.22.1"
 
 # Kubernetes tools
 kubeconform = "0.8.0"

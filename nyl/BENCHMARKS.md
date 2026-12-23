@@ -1,19 +1,19 @@
 # Nyl Rust Benchmarks
 
-This document describes the benchmark suite for the Rust rewrite of Nyl and how to run performance comparisons.
-
-## Running Benchmarks
+Run the benchmarks from the workspace root with `mise run bench`. To run
+one suite, specify its Cargo target.
 
 ```bash
-# Run all benchmarks
-cargo bench
+cargo bench -p nyl --bench template_rendering
+cargo bench -p nyl --bench config_loading
+```
 
-# Run specific benchmark
-cargo bench template_rendering
-cargo bench config_loading
+Criterion writes reports under `target/criterion/`. Save a baseline before
+a change, then compare the same workload after the change on the same machine.
 
-# Generate HTML reports (saved to target/criterion/)
-cargo bench -- --save-baseline main
+```bash
+cargo bench -p nyl --bench template_rendering -- --save-baseline before
+cargo bench -p nyl --bench template_rendering -- --baseline before
 ```
 
 ## Benchmark Suites
@@ -38,71 +38,3 @@ Tests configuration discovery and loading performance:
 - **config_discovery**: Finding config file via upward directory traversal
 - **config_parsing_simple**: TOML project configuration parsing
 - **config_load_full**: Full config load including directory creation
-
-## Performance Targets
-
-Based on the rewrite goals:
-
-- **5-10x faster** than Python version
-- **<1s for 100 Helm charts**
-- **<50ms cold start**
-- **<50MB RAM** for typical projects
-
-## Comparing with Python
-
-To compare with the Python version:
-
-```bash
-# Rust version
-time target/release/nyl render --environment prod
-
-# Python version (if available)
-time python -m nyl render --environment prod
-```
-
-## Baseline Results
-
-Initial benchmark results (will be updated as optimizations are made):
-
-```
-# Template Rendering
-template_engine_new:           ~XXX ns
-simple_template_render:        ~XXX ns
-complex_template_render:       ~XXX ns
-template_with_b64encode:       ~XXX ns
-
-# Configuration Loading
-config_discovery:              ~XXX ns
-config_parsing_simple:         ~XXX ns
-config_load_full:              ~XXX μs
-```
-
-## Performance Profiling
-
-To profile hot paths:
-
-```bash
-# Install flamegraph
-cargo install flamegraph
-
-# Generate flamegraph
-cargo flamegraph --bench template_rendering
-
-# The flamegraph will be saved to flamegraph.svg
-```
-
-## CI Integration
-
-Benchmarks run in CI on every commit to track performance regressions. Results are compared against the `main` baseline.
-
-## Memory Profiling
-
-To analyze memory usage:
-
-```bash
-# Using heaptrack (Linux)
-heaptrack target/release/nyl render
-
-# Using Instruments (macOS)
-instruments -t Allocations target/release/nyl render
-```
