@@ -1600,7 +1600,7 @@ pub(super) fn render_effective_control(
 /// `None` when its document renders to no document, which omits the group for
 /// that target.
 ///
-/// Contract: [Structural templating](../../../../nyl/book/src/content/docs/kubernetes-gitops/resource-guides/application-group.md#structural-templating)
+/// Contract: [Structural templating](../../../../../docs/src/content/docs/kubernetes-gitops/resource-guides/application-group.md#structural-templating)
 /// and [unit documents](../../../../design/orchestration-core.md), where an
 /// ApplicationGroup that renders to nothing counts as `enabled: false`. This is
 /// the only way a selected group leaves a target without an error: a template

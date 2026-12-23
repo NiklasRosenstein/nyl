@@ -8,7 +8,7 @@ Usage:
 
 Examples:
   scripts/release.sh 0.2.1
-  scripts/release.sh 0.2.1 --tag nyl/0.2.1
+  scripts/release.sh 0.2.1 --tag nyl-cli/0.2.1
 
 Behavior:
   1. Verifies git working tree is clean

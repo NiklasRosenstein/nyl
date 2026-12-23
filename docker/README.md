@@ -26,9 +26,7 @@ Example for local testing:
 
 ```bash
 # Build a Linux binary matching the image architecture
-cd nyl
-cargo build --release --target x86_64-unknown-linux-musl
-cd ..
+cargo build --release -p nyl-cli --target x86_64-unknown-linux-musl
 
 # Copy binary to build context
 cp target/x86_64-unknown-linux-musl/release/nyl ./nyl-amd64

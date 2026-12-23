@@ -1,0 +1,5 @@
+[[entries]]
+id = "de183bd9-b58e-4054-94db-370abaab0b7e"
+type = "improvement"
+description = "Build Nyl from source with `cargo build --release -p nyl-cli` or install it with `cargo install --path crates/nyl-cli`. The executable remains `nyl`. Release archives and the installer use the `nyl-cli-` prefix and remain available under the `nyl-` download names."
+author = "@NiklasRosenstein"

@@ -90,17 +90,19 @@ render:
 
 ## Repository Layout
 
-- `nyl/` contains the CLI, its integration tests and the [documentation site](nyl/book/).
-- [crates/](crates/) contains the Rust libraries and the cluster E2E suite.
+- [crates/](crates/) contains the [CLI](crates/nyl-cli/), Rust libraries and cluster E2E suite.
+- [docs/](docs/) contains the documentation site.
+- [design/](design/) describes the architecture and design contracts.
 - [python/](python/) contains the Python client and Command SDK.
 - [docker/](docker/) builds the CI image.
-- [examples/](examples/) and [nyl/examples/](nyl/examples/) contain sample projects.
+- [examples/](examples/) contains runnable sample projects.
+- [tests/](tests/) contains the [Minikube](tests/minikube/) and [Renovate](tests/renovate/) suites.
 
 ## Docs
 
 - [Getting started](https://niklasrosenstein.github.io/nyl/start/getting-started/)
 - [CLI reference](https://niklasrosenstein.github.io/nyl/reference/cli/)
-- [Components guide](nyl/book/src/content/docs/kubernetes-rendering/components/overview.md)
+- [Components guide](docs/src/content/docs/kubernetes-rendering/components/overview.md)
 - [Development workflow](AGENTS.md#development-workflow)
 
 ## License

@@ -39,8 +39,8 @@ nyl-cli ─┬─► nyl-orchestration ─┬► nyl-core (types + traits)
 | `nyl-e2e` | The cluster end-to-end suite: kind, a registry, a Git server, and a reconciler, driving the real `nyl` binary as a subprocess ([reference scenarios](reference-scenarios.md#tiers)). Never a dependency of the product | Every other Nyl crate |
 | `nyl-cli` | Argument parsing, output formats, exit categories, the assembled resource catalogue, and wiring the concrete implementations into orchestration | Business rules |
 
-- The `nyl` package in `nyl/` plays the `nyl-cli` role. Keeping its name keeps
-  the binary, `cargo install --path nyl`, and the release artifacts unchanged.
+- The `nyl-cli` package in `crates/nyl-cli/` builds the `nyl` executable.
+  Install it from the workspace with `cargo install --path crates/nyl-cli`.
   Code, tests, and benches import items from the crate that owns them; no
   crate re-exports another's modules, so moving an item updates its importers
   in the same change.
@@ -147,7 +147,7 @@ fn plan(snapshot: &EnvironmentSnapshot, source: &RenderedSource, now: Timestamp)
   `StateStore` on local bare repositories, fake drivers, and a fake clock, so
   they exercise the same leases, run refs, and fenced pushes as production;
   the in-memory `StateStore` serves unit tests of the shell. For example
-  `nyl/tests/scenarios/walkthroughs/effects-without-receipt/scenario.yaml`. A contract change updates
+  `crates/nyl-cli/tests/scenarios/walkthroughs/effects-without-receipt/scenario.yaml`. A contract change updates
   its scenario in the same change.
 - The [reference scenarios](reference-scenarios.md) run whole workflows, from
   Git operations and clock changes to `nyl` invocations, against local bare
@@ -274,7 +274,7 @@ per-unit leases or writing receipts directly.
   `nyl_core::bindings`; `nyl-render` provides the Release input sources.
 - **M3** starts `nyl-state`, `nyl-orchestration`, and `nyl-drivers` as new
   crates, never inside `gitops/`, with the scenario harness and property tests
-  from the first commit. It first moves the rules the `nyl` package still
+  from the first commit. It first moves the rules the CLI still
   holds, such as ownership-index input hashing, into their owning crates, and
   replaces the two Git source types M2 leaves with the one `GitSource`.
 - **M4–M6** add drivers, the Kubernetes adapter, and promotion inside those

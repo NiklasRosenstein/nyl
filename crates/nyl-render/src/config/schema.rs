@@ -45,7 +45,7 @@ mod tests {
     #[test]
     fn test_project_schema_matches_published_artifact() {
         let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../nyl/book/public/reference/schemas")
+            .join("../../docs/public/reference/schemas")
             .join(PROJECT_CONFIG_SCHEMA_PATH);
         let published = fs::read_to_string(path).expect("published project schema must exist");
         let published: serde_json::Value =

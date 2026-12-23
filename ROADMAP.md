@@ -24,7 +24,7 @@ This file records direction. Progress, the next step, and each milestone's
 items and exit criterion are tracked in the documentation, on the
 [Orchestration roadmap](https://niklasrosenstein.github.io/nyl/orchestration/roadmap/) and the
 [Domain modeling roadmap](https://niklasrosenstein.github.io/nyl/domain-modeling/roadmap/), generated from
-[`nyl/book/src/lib/roadmaps/`](nyl/book/src/lib/roadmaps/).
+[`docs/src/lib/roadmaps/`](docs/src/lib/roadmaps/).
 
 ## Progress and next step
 
@@ -189,12 +189,12 @@ in Python and a shared conformance suite. The `hooks` shorthand
 lets a single program dispatch on `NYL_OPERATION` while the unit declares
 exactly which operations Nyl may invoke.
 
-The [platform](nyl/tests/scenarios/reference/platform/project/nyl/units.yaml)
-and [preview](nyl/tests/scenarios/reference/preview/project/nyl/units.yaml)
+The [platform](crates/nyl-cli/tests/scenarios/reference/platform/project/nyl/units.yaml)
+and [preview](crates/nyl-cli/tests/scenarios/reference/preview/project/nyl/units.yaml)
 scenarios use `Command` for project-specific seeding. The
-[DNS walkthrough](nyl/tests/scenarios/walkthroughs/observed-value/project/scripts/dns.sh)
+[DNS walkthrough](crates/nyl-cli/tests/scenarios/walkthroughs/observed-value/project/scripts/dns.sh)
 only records a load balancer address in a file. Keep both as commands.
-The [health walkthrough](nyl/tests/scenarios/walkthroughs/attested-evidence/project/nyl/units.yaml)
+The [health walkthrough](crates/nyl-cli/tests/scenarios/walkthroughs/attested-evidence/project/nyl/units.yaml)
 uses the existing `attest` step to report a check against a receipt. Whether
 that evidence qualifies for promotion remains a separate M7 question.
 
@@ -1016,7 +1016,7 @@ reasons to delay independent work.
   requests, and the scenario file format
 - [Promotion and health evidence](design/promotion.md): PromotionPath,
   PromotionRecord, state selection, attestations, and observation for M5–M6
-- [Walkthrough scenarios](nyl/tests/scenarios/walkthroughs/): the M1 exit
+- [Walkthrough scenarios](crates/nyl-cli/tests/scenarios/walkthroughs/): the M1 exit
   criterion as executable scenarios
 - [Value sources](design/declarative-value-sources.md): the `$from…` model,
   its contexts, and the shared resolver
@@ -1028,11 +1028,11 @@ reasons to delay independent work.
 - [Nyl rendering session and bundle](crates/nyl-render/src/render/session.rs)
 - [Nyl components](crates/nyl-render/src/components/mod.rs)
 - [Kubernetes GitOps resource model](crates/nyl-render/src/resources/gitops.rs)
-- [Source-lock updates](nyl/src/cli/commands/source.rs)
+- [Source-lock updates](crates/nyl-cli/src/cli/commands/source.rs)
 - [Rendered-file ownership reconciliation](crates/nyl-render/src/gitops/reconcile.rs)
-- [Rendered-tree publication](nyl/src/cli/commands/publish_tree.rs)
+- [Rendered-tree publication](crates/nyl-cli/src/cli/commands/publish_tree.rs)
 - [Git worktrees](crates/nyl-render/src/git/worktree.rs)
-- [Direct Kubernetes application](nyl/src/cli/commands/apply.rs)
+- [Direct Kubernetes application](crates/nyl-cli/src/cli/commands/apply.rs)
 - [Kubernetes release state](crates/nyl-render/src/kubernetes/state.rs)
 - [Direct reconciler](design/orchestration-core.md#direct-reconciler): the M10
   contract for applying a target's Releases through the publication unit

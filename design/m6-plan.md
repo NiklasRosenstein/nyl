@@ -2,7 +2,7 @@
 
 **Status:** plan for M6, written with its acceptance scenarios before any
 feature code. It maps the roadmap items of
-[M6](../nyl/book/src/lib/roadmaps/orchestration.mjs) onto a stack of pull
+[M6](../docs/src/lib/roadmaps/orchestration.mjs) onto a stack of pull
 requests, lists the state and resource format changes M6 needs, and records
 the decisions on what the [promotion contract](promotion.md) left open. The
 user settled D1–D13, the format calls, and the deferral of target promotion
@@ -22,11 +22,11 @@ runs.*
 
 | Scenario | Proves | Clause | Tiers |
 | --- | --- | --- | --- |
-| [`reference/promotion`](../nyl/tests/scenarios/reference/promotion/scenario.yaml) (scenario 4) | Source commit and image digest from one recorded dev state, the record's lineage in state, `get promotions` and `status`; prod's own `requireDigest` approvals; missing evidence (no state, no `qa`) and aged evidence (`maxAttestationAge`); an unchanged re-promotion; `get states`; rollback with `--revision` and the recorded `--evidence published` override; a failing attestation blocking and `--ignore-attestation` recorded with its reason; artifact verification and `--no-verify-artifacts`; the record's `from` commits and `requested.reason`; scenario 1's step 21 | 1, 2 | 1, 2 (tail tier 1) |
-| [`reference/hotfix`](../nyl/tests/scenarios/reference/hotfix/scenario.yaml) (scenario 5) | `prod-hotfix` and `hotfix-to-prod` with `paths`; path-less bindings follow the supplying record; `NYL-PROMOTE-SUPERSEDES` with the missing commits by subject; patch-equivalence (a cherry-picked fix commit counts, the uncherry-picked one stays missing, both cherry-picked pass without `--supersede`); a two-commit squash still refused; partial and reason-less `--supersede` refused, a range accepted and recorded per commit; merge back with a merge commit passes; the symmetric refusal; `release/prod` deleted once prod runs a commit reachable from `main` | 3 | 1, 2 |
-| [`walkthroughs/stale-promotion-evidence`](../nyl/tests/scenarios/walkthroughs/stale-promotion-evidence/scenario.yaml) (strengthened) | Stale evidence (the M1 walkthrough), now also missing evidence, the record's values and evidence, `get promotion-candidates` naming both units, and prod publishing R1's digest | 1, 2 | 1 |
-| [`walkthroughs/value-only-promotion`](../nyl/tests/scenarios/walkthroughs/value-only-promotion/scenario.yaml) | Each value from the publication its consuming Application runs (per-value `state`); the same mixed readings block the source path; an explicit older state passes on its recorded attestations; `unmatched` and `Degraded` block a value-only path; a binding with no record yet blocks | 2 (mixed), 4 | 1, fake publication |
-| [`walkthroughs/promotion-record-source`](../nyl/tests/scenarios/walkthroughs/promotion-record-source/scenario.yaml) | `record: source`: the record is a commit on `main`; runs apply its sequence; an older checkout is refused (`NYL-PROMOTION-SEQUENCE-OLDER`); rollback is a new promotion | item 2 | 1, 2 |
+| [`reference/promotion`](../crates/nyl-cli/tests/scenarios/reference/promotion/scenario.yaml) (scenario 4) | Source commit and image digest from one recorded dev state, the record's lineage in state, `get promotions` and `status`; prod's own `requireDigest` approvals; missing evidence (no state, no `qa`) and aged evidence (`maxAttestationAge`); an unchanged re-promotion; `get states`; rollback with `--revision` and the recorded `--evidence published` override; a failing attestation blocking and `--ignore-attestation` recorded with its reason; artifact verification and `--no-verify-artifacts`; the record's `from` commits and `requested.reason`; scenario 1's step 21 | 1, 2 | 1, 2 (tail tier 1) |
+| [`reference/hotfix`](../crates/nyl-cli/tests/scenarios/reference/hotfix/scenario.yaml) (scenario 5) | `prod-hotfix` and `hotfix-to-prod` with `paths`; path-less bindings follow the supplying record; `NYL-PROMOTE-SUPERSEDES` with the missing commits by subject; patch-equivalence (a cherry-picked fix commit counts, the uncherry-picked one stays missing, both cherry-picked pass without `--supersede`); a two-commit squash still refused; partial and reason-less `--supersede` refused, a range accepted and recorded per commit; merge back with a merge commit passes; the symmetric refusal; `release/prod` deleted once prod runs a commit reachable from `main` | 3 | 1, 2 |
+| [`walkthroughs/stale-promotion-evidence`](../crates/nyl-cli/tests/scenarios/walkthroughs/stale-promotion-evidence/scenario.yaml) (strengthened) | Stale evidence (the M1 walkthrough), now also missing evidence, the record's values and evidence, `get promotion-candidates` naming both units, and prod publishing R1's digest | 1, 2 | 1 |
+| [`walkthroughs/value-only-promotion`](../crates/nyl-cli/tests/scenarios/walkthroughs/value-only-promotion/scenario.yaml) | Each value from the publication its consuming Application runs (per-value `state`); the same mixed readings block the source path; an explicit older state passes on its recorded attestations; `unmatched` and `Degraded` block a value-only path; a binding with no record yet blocks | 2 (mixed), 4 | 1, fake publication |
+| [`walkthroughs/promotion-record-source`](../crates/nyl-cli/tests/scenarios/walkthroughs/promotion-record-source/scenario.yaml) | `record: source`: the record is a commit on `main`; runs apply its sequence; an older checkout is refused (`NYL-PROMOTION-SEQUENCE-OLDER`); rollback is a new promotion | item 2 | 1, 2 |
 
 Target sources, promotion into targets, `nyl attest --target`,
 `changeGate: pullRequest`, and attesting an earlier state moved to M11 (see
@@ -249,7 +249,7 @@ scenario step yet; each gets one, or rule tests only, in the PR named:
 
 The user deferred these to a new stage, M11 "Promotion for non-orchestrated
 targets and change gates", which needs M6. This PR made the roadmap change,
-in `ROADMAP.md` and `nyl/book/src/lib/roadmaps/orchestration.mjs` together:
+in `ROADMAP.md` and `docs/src/lib/roadmaps/orchestration.mjs` together:
 
 - M11 holds the former M6 items 6 (promotion from a target's published
   inputs) and 7 (promotion into a target), plus `nyl attest --target` with

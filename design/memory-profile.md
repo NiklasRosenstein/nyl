@@ -7,7 +7,7 @@ goes, the fix made with it, and what is left open for long-running operation
 ## Why
 
 CI's "Native tools (M4)" job ran out of memory while the scenario harness ran
-every scenario at once. `run_bounded` in `nyl/tests/scenario_harness_test.rs`
+every scenario at once. `run_bounded` in `crates/nyl-cli/tests/scenario_harness_test.rs`
 now caps the harness. This note checks whether Nyl itself uses more memory per
 invocation than it should.
 
@@ -19,7 +19,7 @@ invocation than it should.
   stand in for Docker and OpenTofu.
 - Commands ran in a fresh world like the harness creates: a bare
   `project.git`, a clone, and `--author`. The projects were the end-to-end
-  example (`nyl/tests/scenarios/examples/end-to-end/project`) and the
+  example (`crates/nyl-cli/tests/scenarios/examples/end-to-end/project`) and the
   promotion reference project. For the promotion project, 120 dev states were
   recorded first, each reconciled and attested.
 - Peak RSS: `/usr/bin/time` is not installed, so a wrapper polled the

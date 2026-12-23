@@ -69,7 +69,7 @@ mise run e2e                       # builds nyl and nyl-e2e, runs every variant
 E2E_VARIANT=argocd-api mise run e2e
 
 # or by hand
-cargo build -p nyl -p nyl-e2e      # without test-kinds: the real drivers
+cargo build -p nyl-cli -p nyl-e2e      # without test-kinds: the real drivers
 target/debug/nyl-e2e run --variant argocd-kubernetes
 target/debug/nyl-e2e run --variant all --nyl path/to/nyl --keep
 ```

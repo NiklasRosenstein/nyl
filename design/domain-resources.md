@@ -4,7 +4,7 @@
 milestone M9. Nothing here exists yet. Progress is tracked on the
 [Domain modeling roadmap](https://niklasrosenstein.github.io/nyl/domain-modeling/roadmap/)
 in the documentation, generated from
-[`nyl/book/src/lib/roadmaps/domain-modeling.mjs`](../nyl/book/src/lib/roadmaps/domain-modeling.mjs). It
+[`docs/src/lib/roadmaps/domain-modeling.mjs`](../docs/src/lib/roadmaps/domain-modeling.mjs). It
 extends the [orchestration core contract](orchestration-core.md) and the
 [infrastructure units](infrastructure-units.md). It adds `resourceSelector`
 to Environments and EnvironmentTemplates and a status record to an
@@ -542,7 +542,7 @@ nyl exec --unit aws-accounts --advance refs/nyl-applied/aws-accounts -- apply tf
   `origin`, chosen by the pipeline: a custom ref such as
   `refs/nyl-applied/<unit>`, which is hidden from the branch list and
   triggers no CI, but cannot be protected and is rejected by some hosts
-  ([Git host compatibility](../nyl/book/src/content/docs/orchestration/environments-and-state.md#git-host-compatibility));
+  ([Git host compatibility](../docs/src/content/docs/orchestration/environments-and-state.md#git-host-compatibility));
   a tag, which is visible and protectable, but may trigger release
   pipelines; or a branch, which is protectable and visible. Nyl writes it
   through `nyl-git`, with the same transport and `[[git.credentials]]` as
@@ -1938,7 +1938,7 @@ instantiating it differently in some environments.
 | `$fromResource` in the context table, and its provider | `nyl-core` `bindings`; the run's provider in `nyl-orchestration` resolution, the read-only one in `shell::inspect` |
 
 Contract walkthroughs become scenarios under
-`nyl/tests/scenarios/walkthroughs/`. These include a member added, a member
+`crates/nyl-cli/tests/scenarios/walkthroughs/`. These include a member added, a member
 removed and approved, a file moved without re-execution, a blocked
 `$fromUnit` inside a member, an admission failure that blocks only its
 consumer, and two owners rejected.

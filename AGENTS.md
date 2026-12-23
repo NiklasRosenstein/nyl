@@ -47,7 +47,7 @@ bug, and document a deliberate one where users choose it.
   choice or authorization remains unresolved; divergence alone does not require
   permission.
 - Progress is tracked in the documentation, not in ROADMAP.md: the data
-  modules in `nyl/book/src/lib/roadmaps/` render the Orchestration and Domain
+  modules in `docs/src/lib/roadmaps/` render the Orchestration and Domain
   modeling roadmap pages. Tick an item in the change that ships it, keep the
   next step accurate, and set a stage's `done` only when its exit criterion is
   met; a test rejects `done` while an item is unticked. Distinguish proposals
@@ -166,15 +166,16 @@ Reviewers must check the boundary explicitly:
 │   ├── nyl-state/     # State store implementations (Git; in-memory for tests)
 │   ├── nyl-orchestration/ # Orchestration decisions and shell; depends only on nyl-core
 │   ├── nyl-units/     # Built-in unit kinds (declaration + driver each), registry, process runner
-│   └── nyl-e2e/       # Cluster E2E suite (`nyl-e2e` binary); drives the real `nyl`, depends on no Nyl crate
-├── nyl/               # The `nyl` command line (plays the nyl-cli role)
-│   ├── src/cli/      # Argument parsing, output formats, command wiring
-│   ├── tests/        # Integration tests
-│   ├── benches/      # Benchmarks
-│   ├── book/         # Astro/Starlight documentation
-│   └── examples/     # Example projects
+│   ├── nyl-e2e/       # Cluster E2E suite, drives the real nyl binary
+│   └── nyl-cli/       # The nyl executable and its wiring
+│       ├── src/cli/  # Argument parsing, output formats, command wiring
+│       ├── tests/    # Integration tests and scenario harness
+│       └── benches/  # Benchmarks
+├── docs/             # Astro/Starlight documentation
+├── design/           # Architecture and design contracts
 ├── python/           # Python client and Command SDK
-├── integrationtests/ # Minikube tests and Renovate fixtures
+├── tests/            # Minikube and Renovate suites
+├── scripts/          # Release automation
 ├── docker/           # CI rendering image with Nyl and supporting tools
 ├── examples/         # Top-level examples
 └── .github/          # CI/CD workflows
@@ -205,19 +206,19 @@ mise run fmt              # or: cargo fmt --all && cargo clippy --workspace --al
 mise run lint             # or: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 # Run tests
-mise run test             # or: cargo test --workspace --features nyl/test-clock,nyl/test-kinds
+mise run test             # or: cargo test --workspace --features nyl-cli/test-clock,nyl-cli/test-kinds
 
 # Pre-commit checks (REQUIRED)
 mise run pre-commit       # Runs fmt-check, lint, test and python-check
 
 # Build release binary
-mise run build            # or: cargo build --release -p nyl
+mise run build            # or: cargo build --release -p nyl-cli
 
 # Run benchmarks
-mise run bench            # or: cargo bench -p nyl
+mise run bench            # or: cargo bench -p nyl-cli
 
 # Cluster E2E suite (docker, kind, kubectl, OpenTofu); see crates/nyl-e2e/README.md
-mise run e2e              # or: cargo build -p nyl -p nyl-e2e && target/debug/nyl-e2e run --variant all
+mise run e2e              # or: cargo build -p nyl-cli -p nyl-e2e && target/debug/nyl-e2e run --variant all
 
 # Documentation
 mise run docs-serve       # Serve the documentation site
@@ -297,7 +298,7 @@ Current status:
 
 Run tests with coverage:
 ```bash
-mise run coverage  # Generates HTML report in nyl/coverage/
+mise run coverage  # Generates HTML report in coverage/
 ```
 
 ### Test Organization and Patterns
@@ -433,7 +434,7 @@ Use the [workspace map](#repository-structure) to find the owning crate.
 The rendering pipeline lives in `crates/nyl-render/src/render/`, with
 configuration in `config/`, Kubernetes client and lifecycle operations in
 `kubernetes/`, and publication in `gitops/`. The CLI wires commands in
-`nyl/src/cli/` and orchestration services in `nyl/src/orchestration/`.
+`crates/nyl-cli/src/cli/` and orchestration services in `crates/nyl-cli/src/orchestration/`.
 
 ### Kubernetes GitOps invariants
 
@@ -505,19 +506,19 @@ configuration in `config/`, Kubernetes client and lifecycle operations in
 ## Common Tasks
 
 ### Adding a New CLI Command
-1. Create command module in `nyl/src/cli/commands/`
+1. Create command module in `crates/nyl-cli/src/cli/commands/`
 2. Define command struct with `clap` derives
 3. Implement command logic in the module
-4. Register command in `nyl/src/cli/mod.rs`
+4. Register command in `crates/nyl-cli/src/cli/mod.rs`
 5. Add integration test in `tests/`
-6. Document it in `nyl/book/src/content/docs/reference/cli/` and list the page in the
-   Reference topic of `nyl/book/astro.config.mjs`; topic sidebars are explicit lists
+6. Document it in `docs/src/content/docs/reference/cli/` and list the page in the
+   Reference topic of `docs/astro.config.mjs`; topic sidebars are explicit lists
 
 ### Adding a Template Filter
 1. Add filter function in `crates/nyl-render/src/template/mod.rs`
 2. Register in `TemplateEngine::new()`
 3. Add unit test
-4. Document it in the Kubernetes Rendering section, `nyl/book/src/content/docs/kubernetes-rendering/`
+4. Document it in the Kubernetes Rendering section, `docs/src/content/docs/kubernetes-rendering/`
 
 ### Adding a New Resource Type
 1. Define the resource struct in the crate that owns it: Kubernetes rendering and
@@ -595,14 +596,14 @@ configuration in `config/`, Kubernetes client and lifecycle operations in
 - Corrupt, incomplete, or unavailable cache state is a cache miss. It must not
   change output semantics or turn a valid uncached render into a failure.
 
-See `nyl/BENCHMARKS.md` for detailed performance analysis.
+See `crates/nyl-cli/BENCHMARKS.md` for detailed performance analysis.
 
 ## Documentation
 
 ### Types of Documentation
 1. **Code comments:** For implementation details
 2. **Doc comments (`///`):** For public APIs (generates rustdoc)
-3. **Documentation site (`nyl/book/`):** User-facing documentation (Astro/Starlight)
+3. **Documentation site (`docs/`):** User-facing documentation (Astro/Starlight)
 4. **README.md:** Quick start and overview
 
 ### Writing Documentation
@@ -611,7 +612,7 @@ See `nyl/BENCHMARKS.md` for detailed performance analysis.
   examples in schema annotations. Every non-unit resource's doc comment includes
   `## When needed` and `## If omitted` sections; the catalog reads these sections
   from the schema description. Keep workflow narratives in the Astro guides.
-  Regenerate schemas with `nyl schema all --output-dir nyl/book/public/reference/schemas`.
+  Regenerate schemas with `nyl schema all --output-dir docs/public/reference/schemas`.
 - Document all public functions and types
 - Include examples in doc comments
 - Use markdown formatting
@@ -628,9 +629,9 @@ not done. Describe what Nyl does today; mark work in progress as such, as the
 Orchestration section does.
 
 The site is split into sections, each with its own sidebar
-(`nyl/book/astro.config.mjs`). Put content where readers look for it:
+(`docs/astro.config.mjs`). Put content where readers look for it:
 
-| Content | Location under `nyl/book/src/content/docs/` |
+| Content | Location under `docs/src/content/docs/` |
 | --- | --- |
 | First steps and the core principle | `start/`, `index.mdx` |
 | Rendering and applying manifests directly | `kubernetes-rendering/` |
@@ -685,7 +686,7 @@ Mechanics that are easy to miss:
 # User documentation
 mise run docs-serve        # Serve with live reload
 mise run docs-build        # Build and check every internal link
-(cd nyl/book && npm test)  # Check schemas, examples, and navigation
+(cd docs && npm test)  # Check schemas, examples, and navigation
 
 # API documentation (rustdoc)
 mise run docs-rustdoc      # Opens in browser
@@ -756,7 +757,7 @@ See `.github/RELEASE_TESTING.md` for release testing checklist.
 
 - Check existing issues: https://github.com/NiklasRosenstein/nyl/issues
 - Review documentation: https://niklasrosenstein.github.io/nyl/
-- Check benchmarks: `nyl/BENCHMARKS.md`
+- Check benchmarks: `crates/nyl-cli/BENCHMARKS.md`
 
 ---
 
