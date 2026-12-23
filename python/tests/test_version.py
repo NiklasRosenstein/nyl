@@ -69,6 +69,10 @@ def test_stamp_checks_native_tag_before_writing(tmp_path):
     (tmp_path / "Cargo.toml").write_text('[workspace.package]\nversion = "0.10.3-rc.1"\n')
     subprocess.run([sys.executable, str(script), "--tag", "v0.10.3-rc.1"], check=True, timeout=10)
     assert metadata.read_text() == '__version__ = "0.210.3rc1"\n'
+    metadata.write_text("stale")
+    result = subprocess.run([sys.executable, str(script), "--check"], timeout=10)
+    assert result.returncode != 0
+    assert metadata.read_text() == "stale"
     result = subprocess.run(
         [sys.executable, str(script), "--tag", "v0.10.4"],
         capture_output=True,
@@ -77,4 +81,4 @@ def test_stamp_checks_native_tag_before_writing(tmp_path):
     )
     assert result.returncode != 0
     assert "does not match workspace version" in result.stderr
-    assert metadata.read_text() == '__version__ = "0.210.3rc1"\n'
+    assert metadata.read_text() == "stale"

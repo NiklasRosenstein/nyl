@@ -143,6 +143,7 @@ fn render_accepts_a_release_under_its_deprecated_api_version_with_a_warning() {
     let render = |file: &str| {
         Command::new(assert_cmd::cargo::cargo_bin!("nyl"))
             .current_dir(project.path())
+            .env_remove("RUST_LOG")
             .args(["render", "--offline", file])
             .assert()
             .success()

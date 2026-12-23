@@ -12,7 +12,7 @@ Examples:
 
 Behavior:
   1. Verifies git working tree is clean
-  2. Updates the workspace version in Cargo.toml and Cargo.lock
+  2. Updates the workspace version in Cargo.toml, Cargo.lock and Python metadata (Python 3.11+)
   3. For a final release, renames .changelog/_unreleased.toml to
      .changelog/<version>.toml with today's release-date; a prerelease
      (for example 0.2.1-rc.1) leaves the unreleased entries in place
@@ -51,6 +51,11 @@ done
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
   echo "error: version must look like semver (e.g. 0.2.1 or 0.2.1-rc.1)" >&2
+  exit 1
+fi
+
+if [[ "$tag" == v* && "$tag" != "v$version" ]]; then
+  echo "error: release tag must match v$version" >&2
   exit 1
 fi
 
@@ -95,8 +100,8 @@ fi
 # Restore the manifests and the changelog if any step before the commit
 # fails, so the clean-tree check does not block a re-run.
 restore_worktree() {
-  git reset -q -- Cargo.toml Cargo.lock .changelog
-  git checkout -- Cargo.toml Cargo.lock
+  git reset -q -- Cargo.toml Cargo.lock python/src/nyl/_version.py .changelog
+  git checkout -- Cargo.toml Cargo.lock python/src/nyl/_version.py
   if [[ -n "$release_changelog" ]]; then
     rm -f "$release_changelog"
     git checkout -- "$unreleased_changelog"
@@ -132,12 +137,15 @@ END {
 ' Cargo.toml > "${tmp_file}"
 mv "${tmp_file}" Cargo.toml
 
+# Use the same version rules as the Python publishing workflow.
+python3 python/scripts/version.py
+
 # Refresh the Cargo.lock entries of every workspace member from the bumped
 # manifest, then confirm the lockfile is consistent with it.
 cargo update --workspace
 cargo metadata --locked --no-deps --format-version 1 >/dev/null
 
-git add Cargo.toml Cargo.lock
+git add Cargo.toml Cargo.lock python/src/nyl/_version.py
 
 if [[ -n "$release_changelog" ]]; then
   {

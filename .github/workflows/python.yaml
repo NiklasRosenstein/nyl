@@ -59,14 +59,14 @@ jobs:
           enable-cache: true
       - name: Install locked dependencies
         run: uv sync --locked
-      - name: Stamp Cargo-derived version
+      - name: Check Cargo-derived version
         env:
           RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
           if [ -n "$RELEASE_TAG" ]; then
-            uv run --no-sync python scripts/version.py --tag "$RELEASE_TAG"
+            uv run --no-sync python scripts/version.py --check --tag "$RELEASE_TAG"
           else
-            uv run --no-sync python scripts/version.py
+            uv run --no-sync python scripts/version.py --check
           fi
       - name: Lint and type check
         run: |

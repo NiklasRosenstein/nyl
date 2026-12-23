@@ -1,42 +1,37 @@
 # Release Workflow Testing Guide
 
-This guide explains how to test the release workflow without creating actual releases.
+Local checks leave the repository unpublished. Pushing a release tag also
+publishes the Python package to PyPI, including prereleases. Use a new version
+and Python 3.11+ with the release script. Supported prereleases end in
+`-alpha.N`, `-beta.N` or `-rc.N`. Deleting a GitHub release does not undo a
+PyPI publication.
 
-Nyl ships as release binaries and container images. Its crates (`nyl`,
-`nyl-core`, and `nyl-render`) are not published to crates.io.
+Nyl ships as release binaries and container images. Its Rust crates
+are not published to crates.io.
 
 ## Quick Reference
 
 | Tag Pattern | Result |
 |-------------|--------|
 | `v0.1.0-rc.1` | Prerelease: build artifacts, create GitHub release |
-| `v0.1.0-test` | Prerelease: build artifacts, create GitHub release |
+| `v0.1.0-beta.1` | Prerelease: build artifacts, create GitHub release |
 | `v0.1.0-alpha.1` | Prerelease: build artifacts, create GitHub release |
 | `v0.1.0` | Full release: build artifacts, create GitHub release |
 
 ## Testing Methods
 
-### Method 1: Use Prerelease Tags (Recommended)
+### Method 1: Publish a prerelease
 
 Create a prerelease tag to test the entire workflow:
 
 ```bash
 # Test the workflow with a prerelease tag
-git tag v0.1.0-rc.1
-git push origin v0.1.0-rc.1
+scripts/release.sh 0.1.0-rc.1
 
 # What happens:
 # ✅ Workflow runs end-to-end
 # ✅ Binaries are built for all platforms
 # ✅ GitHub release is created (marked as prerelease)
-```
-
-**Cleanup after testing:**
-```bash
-# Delete the test release from GitHub UI or:
-gh release delete v0.1.0-rc.1 --yes
-git tag -d v0.1.0-rc.1
-git push origin :refs/tags/v0.1.0-rc.1
 ```
 
 ### Method 2: Local Validation
@@ -74,7 +69,7 @@ act -W .github/workflows/release.yml -j build-local-artifacts
 
 Before creating a real release, verify:
 
-- [ ] All tests pass: `cargo test --workspace --all-features`
+- [ ] All tests pass: `mise run pre-commit`
 - [ ] Clippy is clean: `cargo clippy --workspace --all-targets --all-features`
 - [ ] Formatting is correct: `cargo fmt --all --check`
 - [ ] Workspace version updated in the root `Cargo.toml` (`scripts/release.sh` does this)
@@ -127,8 +122,7 @@ contain every locked dependency before starting a release.
 
 2. **Test with prerelease**:
    ```bash
-   git tag v0.1.0-rc.1
-   git push origin v0.1.0-rc.1
+   scripts/release.sh 0.1.0-rc.1
    # Wait for workflow, verify everything works
    ```
 
