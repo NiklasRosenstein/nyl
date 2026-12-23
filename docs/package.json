@@ -17,7 +17,7 @@
     "astro": "7.4.12",
     "astro-expressive-code": "0.44.2",
     "hast-util-to-html": "9.0.6",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "yaml": "^2.9.0"
   },
   "dependencies": {
